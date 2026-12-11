@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>VLAM 서비스 구축 — 전 18장 인터랙티브 실습·시뮬레이션 엔진</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .ch-btn.active { background: #1E3A5F; color: #FFFFFF; border-color: #1E3A5F; }
+    .ch-btn.active .ch-tag { background: rgba(255,255,255,0.2); color: #FDE68A; }
+    .log-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    canvas { display: block; width: 100%; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#1E3A5F] text-white font-extrabold flex items-center justify-center text-sm tracking-tight">VL</div>
+        <div>
+          <div class="text-xs font-bold tracking-wider text-red-700 uppercase">VLAM 서비스 구축 · Interactive Lab Engine</div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">전 18장 인터랙티브 실습·시뮬레이션 테스트 엔진</h1>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="headerGateBadge" class="px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-800">18/18 랩 활성화</span>
+        <button id="btnOpenGuide" type="button" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 font-bold text-amber-900 transition">Colab 실습 안내</button>
+        <button id="btnDownloadIpynb" type="button" class="px-3 py-1.5 rounded-lg bg-[#1E3A5F] hover:bg-slate-800 font-bold text-white transition shadow-sm">전 18장 .ipynb 다운로드</button>
+        <button id="btnResetLab" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold text-slate-700 transition">초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left Sidebar: 18 Chapters Navigation -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">장별 실습 선택</span>
+          <select id="partFilter" aria-label="부별 필터" class="text-xs border border-slate-200 rounded-md px-2 py-1 bg-slate-50 font-medium text-slate-700">
+            <option value="all">전체 18장</option>
+            <option value="1">제1부 (1–2장)</option>
+            <option value="2">제2부 (3–6장)</option>
+            <option value="3">제3부 (7–8장)</option>
+            <option value="4">제4부 (9–11장)</option>
+            <option value="5">제5부 (12–18장)</option>
+          </select>
+        </div>
+        <div id="chapterList" class="space-y-1.5 max-h-[68vh] overflow-y-auto pr-1"></div>
+      </div>
+    </aside>
+
+    <!-- Right Main Panel: Active Chapter Interactive Lab -->
+    <main class="lg:col-span-8 xl:col-span-9 flex flex-col gap-4">
+      <!-- Lab Title & Context Card -->
+      <section class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div id="labMeta" class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-1">PART 01 · CHAPTER 01</div>
+            <h2 id="labTitle" class="text-xl font-extrabold text-slate-900"></h2>
+            <p id="labDesc" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div id="labVerdict" class="px-3 py-1.5 rounded-lg text-xs font-extrabold border"></div>
+        </div>
+      </section>
+
+      <!-- Controls + Live Visualization Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <!-- Interactive Controls -->
+        <section class="xl:col-span-5 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> 파라미터 조작 &amp; 시나리오 주입
+            </h3>
+            <div id="controlsContainer" class="space-y-3.5"></div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+            <button id="btnRunSim" type="button" class="flex-1 px-4 py-2 rounded-lg bg-[#1E3A5F] hover:bg-slate-800 text-white text-sm font-bold transition shadow-sm">시뮬레이션 실행</button>
+            <button id="btnInjectFault" type="button" class="px-3.5 py-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-sm font-bold transition">장애 주입</button>
+          </div>
+        </section>
+
+        <!-- Live Canvas & KPI Readouts -->
+        <section class="xl:col-span-7 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
+          <div id="kpiRow" class="grid grid-cols-3 gap-2.5"></div>
+          <div class="relative rounded-lg border border-slate-200 bg-slate-950 overflow-hidden" style="height: 255px;">
+            <canvas id="simCanvas" width="640" height="255"></canvas>
+          </div>
+          <div id="simInsight" class="text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700"></div>
+        </section>
+      </div>
+
+      <!-- Live Telemetry Log + Executable Colab Python Code Snippet -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <section class="xl:col-span-6 bg-slate-900 text-slate-100 rounded-xl p-4 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-cyan-400 uppercase tracking-wider">실시간 이벤트 · 감사 로그 (JSONL)</span>
+            <button id="btnClearLog" type="button" class="text-[11px] text-slate-400 hover:text-white">로그 지우기</button>
+          </div>
+          <pre id="eventLog" class="log-box text-[11px] leading-relaxed text-emerald-300 overflow-auto max-h-52 whitespace-pre-wrap"></pre>
+        </section>
+
+        <section class="xl:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">동반 Google Colab 실습 코드 (Python)</span>
+              <span class="ml-1.5 text-[11px] text-amber-700 font-medium"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnCopyCode" type="button" class="px-2.5 py-1 rounded-md bg-[#1E3A5F] hover:bg-slate-800 text-xs font-bold text-white transition">코드 복사</button>
+              <button id="btnDownloadPy" type="button" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-800 transition">.py 다운로드</button>
+              <button id="btnDownloadFixture" type="button" class="px-2.5 py-1 rounded-md bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-xs font-semibold text-emerald-900 transition">픽스처(.jsonl)</button>
+              <a href="https://colab.research.google.com/#create=true" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-md bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 transition">Colab 열기 ↗</a>
+            </div>
+          </div>
+          <div id="codeBoxWrap" role="button" tabindex="0" title="클릭하면 현재 장의 실습 코드가 클립보드에 복사됩니다" class="group relative cursor-pointer rounded-lg border-2 border-slate-200 hover:border-[#1E3A5F] bg-slate-50 transition">
+            <span id="copyHintBadge" class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-white/90 border border-slate-200 text-[10px] font-bold text-slate-600 group-hover:bg-[#1E3A5F] group-hover:text-white group-hover:border-[#1E3A5F] transition">클릭해서 복사</span>
+            <pre id="codePreview" class="log-box text-[11px] leading-relaxed p-3 pb-7 text-slate-800 overflow-auto max-h-52 select-all"></pre>
+          </div>
+        </section>
+      </div>
+
+      <!-- Friendly Google Colab Quick-Start Guide Strip -->
+      <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold">초보자도 1분 실행</span>
+            <h3 class="text-sm font-extrabold text-slate-900">Google Colab 실습 시작하기 (GPU·유료 API 키 불필요)</h3>
+          </div>
+          <button id="btnDownloadIpynbBottom" type="button" class="text-xs font-bold text-[#1E3A5F] hover:underline">전 18장 통합 워크북(.ipynb) 바로 내려받기 →</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+            <div class="font-extrabold text-[#1E3A5F] mb-1">1단계 · 코드 복사 또는 파일 다운로드</div>
+            <p class="text-slate-600 leading-relaxed">위 <strong>Python 코드 박스</strong>를 클릭해 복사하거나, 상단의 <strong>전 18장 .ipynb 다운로드</strong> 또는 <strong>.py 다운로드</strong> 버튼을 눌러 내 PC에 저장합니다.</p>
+          </div>
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+            <div class="font-extrabold text-[#1E3A5F] mb-1">2단계 · Google Colab에 붙여넣기 / 업로드</div>
+            <p class="text-slate-600 leading-relaxed"><strong>Colab 새 노트 열기</strong>를 눌러 코드 셀에 <kbd class="px-1 py-0.5 bg-white border rounded text-[10px]">Ctrl+V</kbd>(Mac: <kbd class="px-1 py-0.5 bg-white border rounded text-[10px]">⌘+V</kbd>)로 붙여넣거나, Colab 메뉴 <strong>파일 → 노트 업로드</strong>로 <code class="text-[11px]">.ipynb</code>를 엽니다.</p>
+          </div>
+          <div class="rounded-lg bg-slate-50 border border-slate-200 p-3">
+            <div class="font-extrabold text-[#1E3A5F] mb-1">3단계 · 실행 후 파라미터 바꿔 실험하기</div>
+            <p class="text-slate-600 leading-relaxed">셀 왼쪽 <strong>▶ 버튼</strong>(<kbd class="px-1 py-0.5 bg-white border rounded text-[10px]">Shift+Enter</kbd>) 또는 <strong>런타임 → 모두 실행</strong>을 누릅니다. 무료 기본 CPU 런타임에서 18개 장 모두 즉시 실행됩니다.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Friendly Google Colab Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-slate-200 p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200">
+        <div>
+          <span class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-extrabold mb-1">실습 완벽 가이드</span>
+          <h2 class="text-lg font-extrabold text-slate-900">웹 시뮬레이터 &amp; Google Colab 실습 사용 방법</h2>
+        </div>
+        <button id="btnCloseGuide" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기 ✕</button>
+      </div>
+      <div class="space-y-4 mt-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="font-extrabold text-slate-900 mb-1.5">방법 A · 가장 빠른 방법 (코드 클릭 복사 → Colab 바로 실행)</div>
+          <ol class="list-decimal list-inside space-y-1 text-xs">
+            <li>왼쪽 목차에서 학습 중인 장(<strong>CH 01~18</strong>)을 선택하고, 슬라이더로 파라미터를 바꿔가며 그래프와 <strong>PASS/FAIL 판정</strong>을 먼저 체험합니다.</li>
+            <li>오른쪽 아래 <strong>Python 코드 박스 아무 곳이나 클릭</strong>(또는 <strong>코드 복사</strong> 버튼 클릭)하면 현재 장의 실행 코드가 자동으로 클립보드에 복사됩니다.</li>
+            <li><strong>Colab 열기 ↗</strong> 버튼을 눌러 Google Colab이 열리면 코드 셀에 <strong>Ctrl+V</strong>(Mac: <strong>⌘+V</strong>)로 붙여넣고 <strong>Shift+Enter</strong>를 누릅니다.</li>
+          </ol>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="font-extrabold text-slate-900 mb-1.5">방법 B · 전 18장 통합 워크북(.ipynb) 한 번에 올려서 공부하기</div>
+          <ol class="list-decimal list-inside space-y-1 text-xs">
+            <li>상단의 <strong>전 18장 .ipynb 다운로드</strong> 버튼을 눌러 <code class="px-1 bg-white border rounded">VLAM_전18장_구글코랩_실습워크북.ipynb</code> 파일을 내려받습니다.</li>
+            <li><a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="text-[#1E3A5F] font-bold underline">Google Colab</a>에 접속해 상단 메뉴 <strong>파일(File) → 노트 업로드(Upload notebook)</strong>를 클릭합니다.</li>
+            <li>내려받은 <code class="px-1 bg-white border rounded">.ipynb</code> 파일을 끌어다 놓으면 1장부터 18장까지 장별 설명과 실행 셀이 순서대로 열립니다.</li>
+            <li>원하는 장의 셀 왼쪽 <strong>▶ 버튼</strong>을 누르거나, 상단 <strong>런타임 → 모두 실행</strong>으로 18개 랩을 일괄 실행할 수 있습니다.</li>
+          </ol>
+        </div>
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs">
+          <div class="font-extrabold text-emerald-900 mb-1">자주 묻는 질문 (FAQ)</div>
+          <ul class="list-disc list-inside space-y-1 text-emerald-900/90">
+            <li><strong>유료 GPU나 OpenAI/Gemini API 키가 필요한가요?</strong> 아니요. 모든 18개 실습 셀은 파이썬 기본 라이브러리와 NumPy만으로 동작해 무료 CPU 런타임에서 즉시 실행됩니다.</li>
+            <li><strong>로컬 PC(VS Code / PyCharm)에서 실행하고 싶다면?</strong> 각 장의 <strong>.py 다운로드</strong> 버튼을 눌러 파이썬 파일로 바로 저장해 <code class="px-1 bg-white border rounded">python3 VLAM_CH02_lab.py</code>처럼 실행하면 됩니다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-5 pt-3 border-t border-slate-200 flex flex-wrap justify-end gap-2">
+        <button id="btnModalDownloadIpynb" type="button" class="px-4 py-2 rounded-lg bg-[#1E3A5F] hover:bg-slate-800 text-white text-xs font-bold transition">전 18장 .ipynb 다운로드</button>
+        <a href="https://colab.research.google.com/#create=true" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">Google Colab 열기 ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const CHAPTERS = [
+      {
+        ch: 1, part: 1, title: "폐루프 컵 추적 & 5대 검증 간극 시뮬레이터",
+        desc: "개방 루프(말하는 AI)와 폐루프(행동·검증 AI)의 완료율·오류율 차이를 실시간으로 비교합니다.",
+        controls: [
+          { id: "closedLoop", type: "toggle", label: "폐루프 재관측·영수증 검증 활성화", val: true },
+          { id: "pSingle", type: "range", label: "단일 단계 성공률 (%)", min: 55, max: 99, step: 1, val: 92 },
+          { id: "steps", type: "range", label: "연속 실행 단계 수 (k)", min: 2, max: 10, step: 1, val: 5 },
+          { id: "occlusion", type: "range", label: "시각 가림·조명 교란 (%)", min: 0, max: 45, step: 5, val: 10 }
+        ],
+        fault: { closedLoop: false, occlusion: 35, pSingle: 75 },
+        evalFn: (s) => {
+          const effP = Math.max(0.1, (s.pSingle / 100) * (1 - (s.occlusion / 100) * (s.closedLoop ? 0.35 : 0.9)));
+          const passPowK = Math.pow(effP, s.steps);
+          const passAtK = 1 - Math.pow(1 - effP, s.steps);
+          const silentFail = s.closedLoop ? 0.0 : (1 - passPowK) * 100;
+          const ok = passPowK >= 0.5 && s.closedLoop;
+          return {
+            verdict: ok ? "PASS · 폐루프 검증 통과" : "FAIL · 실서비스 배포 보류",
+            ok,
+            kpis: [
+              { label: "반복 신뢰성 (pass^k)", val: (passPowK * 100).toFixed(1) + "%" },
+              { label: "1회 성공 착시 (pass@k)", val: (passAtK * 100).toFixed(1) + "%" },
+              { label: "미탐지 무음 실패율", val: silentFail.toFixed(1) + "%" }
+            ],
+            bars: [
+              { name: "pass@k (데모)", v: passAtK * 100, c: "#38BDF8" },
+              { name: "단일 성공률", v: effP * 100, c: "#F59E0B" },
+              { name: "pass^k (실전)", v: passPowK * 100, c: ok ? "#10B981" : "#EF4444" }
+            ],
+            insight: `단일 성공률 ${(effP*100).toFixed(1)}%에서도 ${s.steps}단계 연속 실행 시 pass^k는 ${(passPowK*100).toFixed(1)}%로 급락합니다. ${s.closedLoop ? "폐루프 재관측이 활성화되어 실패 시 즉시 롤백·로그 기록이 작동합니다." : "개방 루프 상태에서는 실패가 '완료'로 오보고되어 무음 실패가 누적됩니다."}`,
+            log: { event_type: "cup_closed_loop_eval", closed_loop: s.closedLoop, eff_p: +effP.toFixed(3), pass_at_k: +passAtK.toFixed(3), pass_pow_k: +passPowK.toFixed(3), silent_fail_pct: +silentFail.toFixed(1) }
+          };
+        },
+        code: `def evaluate_closed_loop(p_single=0.88, k=5, occlusion=0.10, closed_loop=True):\n    eff_p = p_single * (1 - occlusion * (0.35 if closed_loop else 0.90))\n    pass_at_k = 1 - (1 - eff_p) ** k\n    pass_pow_k = eff_p ** k\n    return {"pass@k": round(pass_at_k, 3), "pass^k": round(pass_pow_k, 3), "gate": "PASS" if closed_loop and pass_pow_k >= 0.5 else "FAIL"}\nprint(evaluate_closed_loop())`
+      },
+      {
+        ch: 2, part: 1, title: "7-DoF 좌표계 동차 변환 & 256-bin 행동 양자화 랩",
+        desc: "카메라 좌표계에서 로봇 베이스 좌표계로의 변환 오차와 256-bin 행동 토큰 양자화 오차(mm)를 계산합니다.",
+        controls: [
+          { id: "bins", type: "range", label: "행동 토큰 빈 개수 (bins)", min: 32, max: 512, step: 32, val: 256 },
+          { id: "spanMm", type: "range", label: "작업 공간 폭 (mm)", min: 200, max: 1000, step: 50, val: 500 },
+          { id: "signOk", type: "toggle", label: "우측 좌표계 회전 부호 정합", val: true }
+        ],
+        fault: { bins: 32, spanMm: 900, signOk: false },
+        evalFn: (s) => {
+          const stepMm = s.spanMm / s.bins;
+          const qErr = stepMm / 2;
+          const totalErr = s.signOk ? qErr : qErr + 42.5;
+          const ok = s.signOk && totalErr <= 2.0;
+          return {
+            verdict: ok ? "PASS · 정밀 파지 허용 범위" : "FAIL · 좌표 오차 초과",
+            ok,
+            kpis: [
+              { label: "빈 해상도", val: stepMm.toFixed(2) + " mm" },
+              { label: "최대 양자화 오차", val: qErr.toFixed(2) + " mm" },
+              { label: "총 말단 오차", val: totalErr.toFixed(2) + " mm" }
+            ],
+            bars: [
+              { name: "허용 한계(2mm)", v: 20, c: "#64748B" },
+              { name: "양자화 오차", v: Math.min(100, qErr * 10), c: "#38BDF8" },
+              { name: "총 말단 오차", v: Math.min(100, totalErr * 2), c: ok ? "#10B981" : "#EF4444" }
+            ],
+            insight: `${s.bins}개 이산 빈에서 1칸 해상도는 ${stepMm.toFixed(2)}mm입니다. ${s.signOk ? "좌표계 부호가 일치해 정밀 파지가 가능합니다." : "회전 부호 불일치로 42.5mm 이상 경로 이탈이 발생합니다!"}`,
+            log: { frame: "base_link", bins: s.bins, resolution_mm: +stepMm.toFixed(2), sign_aligned: s.signOk, total_error_mm: +totalErr.toFixed(2) }
+          };
+        },
+        code: `import numpy as np\ndef quantize_action(val_mm, lo=-250, hi=250, bins=256):\n    idx = int(np.clip((val_mm - lo) / (hi - lo) * (bins - 1), 0, bins - 1))\n    recon = lo + idx / (bins - 1) * (hi - lo)\n    return idx, round(abs(val_mm - recon), 3)\nprint(quantize_action(73.4))`
+      },
+      {
+        ch: 3, part: 2, title: "단순 회귀 vs Action Chunking · Flow Matching 궤적 비교",
+        desc: "다봉성(좌/우 우회) 환경에서 단순 MSE 회귀가 장애물에 충돌하는 이유와 비동기 청크 제어의 안정성을 실험합니다.",
+        controls: [
+          { id: "mode", type: "select", label: "행동 표현 정책", options: [["mse", "단순 MSE 회귀 (평균화)"], ["chunk", "Action Chunking + 시간 앙상블"], ["flow", "Flow Matching 연속 정책"]], val: "flow" },
+          { id: "chunkH", type: "range", label: "청크 길이 H (스텝)", min: 1, max: 32, step: 1, val: 16 },
+          { id: "latencyMs", type: "range", label: "모델 추론 지연 (ms)", min: 20, max: 250, step: 10, val: 80 }
+        ],
+        fault: { mode: "mse", chunkH: 1, latencyMs: 220 },
+        evalFn: (s) => {
+          const jitter = s.mode === "mse" ? 78 : Math.max(8, (s.latencyMs / s.chunkH) * 1.4);
+          const success = s.mode === "mse" ? 28 : Math.min(96, (s.mode === "flow" ? 94 : 86) - Math.max(0, (s.latencyMs - 100) * 0.12));
+          const ok = success >= 80 && jitter <= 25;
+          return {
+            verdict: ok ? "PASS · 부드러운 다봉성 제어" : "FAIL · 평균화 충돌 / 지터 과다",
+            ok,
+            kpis: [
+              { label: "다봉성 성공률", val: success.toFixed(1) + "%" },
+              { label: "궤적 지터 지수", val: jitter.toFixed(1) },
+              { label: "제어 주기 여유", val: Math.max(0, s.chunkH * 20 - s.latencyMs) + " ms" }
+            ],
+            bars: [
+              { name: "궤적 성공률", v: success, c: ok ? "#10B981" : "#EF4444" },
+              { name: "부드러움 지수", v: Math.max(5, 100 - jitter), c: "#38BDF8" },
+              { name: "실시간 여유도", v: Math.min(100, Math.max(5, (s.chunkH * 20 - s.latencyMs) / 3)), c: "#F59E0B" }
+            ],
+            insight: s.mode === "mse" ? "좌·우 두 정답 경로의 평균을 출력해 중앙 장애물과 충돌합니다." : `${s.mode === "flow" ? "Flow Matching" : "Action Chunking"}으로 다봉성 분포를 보존하며 청크 길이 H=${s.chunkH}로 ${s.latencyMs}ms 추론 지연을 흡수합니다.`,
+            log: { policy: s.mode, chunk_h: s.chunkH, latency_ms: s.latencyMs, success_pct: +success.toFixed(1), jitter: +jitter.toFixed(1) }
+          };
+        },
+        code: `import numpy as np\ndef temporal_ensemble(chunks, k=0.01):\n    w = np.exp(-k * np.arange(len(chunks)))\n    w /= w.sum()\n    return np.sum([wi * ci for wi, ci in zip(w, chunks)], axis=0)\nprint(temporal_ensemble([np.array([0.1, 0.2]), np.array([0.12, 0.19])]))`
+      },
+      {
+        ch: 4, part: 2, title: "시연 데이터 6계층 정제 & 이기종 혼합 비율 계산기",
+        desc: "원격조작·휴대형·시뮬레이션 데이터 혼합 비율과 결측 정제 필터가 실물 일반화 성능에 미치는 영향을 검증합니다.",
+        controls: [
+          { id: "realRatio", type: "range", label: "실물 시연 비중 (%)", min: 0, max: 100, step: 5, val: 45 },
+          { id: "cleanRate", type: "range", label: "결측·실패 궤적 정제율 (%)", min: 40, max: 100, step: 5, val: 95 },
+          { id: "manifest", type: "toggle", label: "단위·좌표 매니페스트 정규화", val: true }
+        ],
+        fault: { realRatio: 5, cleanRate: 50, manifest: false },
+        evalFn: (s) => {
+          const genScore = (s.manifest ? 1 : 0.55) * (35 + s.realRatio * 0.42 + (s.cleanRate - 40) * 0.48);
+          const clamped = Math.min(95, Math.max(12, genScore));
+          const costIdx = 20 + s.realRatio * 0.8;
+          const ok = clamped >= 75 && s.manifest;
+          return {
+            verdict: ok ? "PASS · 이기종 혼합 학습 적합" : "FAIL · 도메인 갭 / 오염 위험",
+            ok,
+            kpis: [
+              { label: "예상 실물 일반화", val: clamped.toFixed(1) + "%" },
+              { label: "수집 비용 지수", val: costIdx.toFixed(0) },
+              { label: "정규화 계약", val: s.manifest ? "일치" : "불일치" }
+            ],
+            bars: [
+              { name: "실물 일반화", v: clamped, c: ok ? "#10B981" : "#EF4444" },
+              { name: "데이터 청정도", v: s.cleanRate, c: "#38BDF8" },
+              { name: "비용 효율성", v: 120 - costIdx, c: "#F59E0B" }
+            ],
+            insight: `실물 ${s.realRatio}% + 시뮬/휴대형 ${100 - s.realRatio}% 혼합에 정제율 ${s.cleanRate}% 적용 시 예상 실물 일반화는 ${clamped.toFixed(1)}%입니다.`,
+            log: { format: "LeRobotDataset_v3", real_ratio: s.realRatio, clean_rate: s.cleanRate, manifest_ok: s.manifest, gen_score: +clamped.toFixed(1) }
+          };
+        },
+        code: `def audit_dataset_manifest(episodes, min_hz=20):\n    valid = [e for e in episodes if e["hz"] >= min_hz and not e["nan_frames"]]\n    return {"kept": len(valid), "dropped": len(episodes) - len(valid)}\nprint(audit_dataset_manifest([{"hz": 30, "nan_frames": 0}, {"hz": 10, "nan_frames": 3}]))`
+      },
+      {
+        ch: 5, part: 2, title: "GUI 에이전트 vs 고속 세계모델(WAM) 안전 필터 시뮬레이터",
+        desc: "화면 좌표 클릭과 물리 실행 전 WAM 미래 상태 롤아웃 안전 필터의 충돌 차단 성능을 테스트합니다.",
+        controls: [
+          { id: "wamFilter", type: "toggle", label: "고속 WAM 사전 충돌 안전 필터", val: true },
+          { id: "rolloutMs", type: "range", label: "WAM 롤아웃 지연 (ms)", min: 15, max: 180, step: 5, val: 45 },
+          { id: "uiDrift", type: "range", label: "UI 레이아웃/물체 위치 변화 (%)", min: 0, max: 50, step: 5, val: 15 }
+        ],
+        fault: { wamFilter: false, rolloutMs: 160, uiDrift: 40 },
+        evalFn: (s) => {
+          const hazardBlock = s.wamFilter ? Math.max(82, 99 - s.uiDrift * 0.25) : 18;
+          const execOk = Math.max(30, 96 - s.uiDrift * (s.wamFilter ? 0.45 : 1.1));
+          const ok = s.wamFilter && s.rolloutMs <= 100 && hazardBlock >= 85;
+          return {
+            verdict: ok ? "PASS · WAM 안전 필터 정상" : "FAIL · 미검증 위험 실행 노출",
+            ok,
+            kpis: [
+              { label: "위험 동작 차단율", val: hazardBlock.toFixed(1) + "%" },
+              { label: "작업 완료율", val: execOk.toFixed(1) + "%" },
+              { label: "롤아웃 지연", val: s.rolloutMs + " ms" }
+            ],
+            bars: [
+              { name: "위험 차단율", v: hazardBlock, c: ok ? "#10B981" : "#EF4444" },
+              { name: "작업 완료율", v: execOk, c: "#38BDF8" },
+              { name: "속도 여유", v: Math.max(5, 100 - s.rolloutMs / 2), c: "#F59E0B" }
+            ],
+            insight: s.wamFilter ? `WAM이 ${s.rolloutMs}ms 안에 실행 후 충돌 여부를 예측해 위험 동작의 ${hazardBlock.toFixed(1)}%를 사전 차단합니다.` : "안전 필터 없이 직접 실행하면 레이아웃·물체 이동 시 치명적 오작동이 발생합니다.",
+            log: { wam_enabled: s.wamFilter, rollout_ms: s.rolloutMs, ui_drift_pct: s.uiDrift, hazard_block_pct: +hazardBlock.toFixed(1) }
+          };
+        },
+        code: `def wam_safety_gate(pred_contact_force_n, limit_n=12.0):\n    return {"allow": pred_contact_force_n <= limit_n, "margin_n": round(limit_n - pred_contact_force_n, 2)}\nprint(wam_safety_gate(8.4), wam_safety_gate(19.2))`
+      },
+      {
+        ch: 6, part: 2, title: "분포 교란 · 언어 순응(Grounding Gap) 검증 게이트",
+        desc: "표 1-7과 제6장의 핵심인 LIBERO-Pro2.0형 교란 시험과 '같은 장면·다른 지시' 언어 순응 채점을 실행합니다.",
+        controls: [
+          { id: "baseAcc", type: "range", label: "연구실 기본 성공률 (%)", min: 60, max: 98, step: 1, val: 91 },
+          { id: "shift", type: "range", label: "조명·시점·배경 교란 강도 (%)", min: 0, max: 60, step: 5, val: 25 },
+          { id: "langFollow", type: "range", label: "반사실 지시 순응률 (%)", min: 20, max: 100, step: 5, val: 85 }
+        ],
+        fault: { baseAcc: 92, shift: 50, langFollow: 35 },
+        evalFn: (s) => {
+          const fieldAcc = Math.max(5, s.baseAcc - s.shift * 0.95);
+          const groundingGap = Math.max(0, s.baseAcc - s.langFollow);
+          const ok = fieldAcc >= 65 && groundingGap <= 15;
+          return {
+            verdict: ok ? "PASS · 강건성·언어 순응 합격" : "FAIL · Grounding Gap 경고",
+            ok,
+            kpis: [
+              { label: "교란 현장 성공률", val: fieldAcc.toFixed(1) + "%" },
+              { label: "Grounding Gap", val: groundingGap.toFixed(1) + "%p" },
+              { label: "하락폭", val: "-" + (s.baseAcc - fieldAcc).toFixed(1) + "%p" }
+            ],
+            bars: [
+              { name: "연구실 벤치마크", v: s.baseAcc, c: "#64748B" },
+              { name: "교란 현장 성공률", v: fieldAcc, c: ok ? "#10B981" : "#EF4444" },
+              { name: "언어 순응률", v: s.langFollow, c: "#F59E0B" }
+            ],
+            insight: `연구실 ${s.baseAcc}% 모델도 교란(${s.shift}%) 시 ${fieldAcc.toFixed(1)}%로 하락하며, 언어 순응 격차(Grounding Gap)는 ${groundingGap.toFixed(1)}%p입니다.`,
+            log: { benchmark: "LIBERO-Pro2.0-style", lab_acc: s.baseAcc, field_acc: +fieldAcc.toFixed(1), grounding_gap_pp: +groundingGap.toFixed(1) }
+          };
+        },
+        code: `def grounding_gap(normal_acc, counterfactual_acc):\n    gap = round(normal_acc - counterfactual_acc, 2)\n    return {"grounding_gap_pp": gap, "status": "PASS" if gap <= 15.0 else "FAIL"}\nprint(grounding_gap(91.0, 85.0))`
+      },
+      {
+        ch: 7, part: 3, title: "상용 API vs 공개 VLA 12개월 TCO & 지연 시뮬레이터",
+        desc: "일일 호출량과 배포 방식에 따라 외부 상용 API와 사내 공개 VLA(OpenVLA/SmolVLA) 스택의 월간 TCO를 비교합니다.",
+        controls: [
+          { id: "dailyCalls", type: "range", label: "일일 추론 호출 수 (천 건)", min: 5, max: 200, step: 5, val: 60 },
+          { id: "stack", type: "select", label: "선택 아키텍처", options: [["api", "외부 상용 API 전용"], ["hybrid", "로컬 SmolVLA + 클라우드 폴백"], ["local", "온프레미스 공개 VLA 전용"]], val: "hybrid" },
+          { id: "gpuCount", type: "range", label: "사내 GPU 노드 수", min: 1, max: 8, step: 1, val: 2 }
+        ],
+        fault: { dailyCalls: 180, stack: "api", gpuCount: 1 },
+        evalFn: (s) => {
+          const apiMonthly = s.dailyCalls * 30 * 0.35; // 만원 단위 산출 예시
+          const localMonthly = s.gpuCount * 95 + 60;
+          const activeCost = s.stack === "api" ? apiMonthly : (s.stack === "local" ? localMonthly : localMonthly * 0.7 + apiMonthly * 0.2);
+          const p95 = s.stack === "api" ? 680 : (s.stack === "local" ? 145 : 210);
+          const ok = activeCost <= 800 && p95 <= 350;
+          return {
+            verdict: ok ? "PASS · TCO·지연 균형 최적" : "FAIL · 비용 또는 지연 초과",
+            ok,
+            kpis: [
+              { label: "예상 월간 TCO", val: Math.round(activeCost) + " 만원" },
+              { label: "예상 P95 지연", val: p95 + " ms" },
+              { label: "API 대비 절감", val: Math.max(0, Math.round((1 - activeCost / Math.max(1, apiMonthly)) * 100)) + "%" }
+            ],
+            bars: [
+              { name: "상용 API 비용", v: Math.min(100, apiMonthly / 20), c: "#EF4444" },
+              { name: "선택 스택 비용", v: Math.min(100, activeCost / 20), c: ok ? "#10B981" : "#F59E0B" },
+              { name: "응답 속도 점수", v: Math.max(10, 100 - p95 / 9), c: "#38BDF8" }
+            ],
+            insight: `일 ${s.dailyCalls}천 건 기준 외부 API는 월 약 ${Math.round(apiMonthly)}만원이 들지만, 선택 스택(${s.stack})은 월 약 ${Math.round(activeCost)}만원·P95 ${p95}ms로 운용됩니다.`,
+            log: { stack: s.stack, daily_k_calls: s.dailyCalls, monthly_krw_10k: Math.round(activeCost), p95_ms: p95 }
+          };
+        },
+        code: `def monthly_tco_10k_krw(daily_k_calls, api_unit=0.35, local_fixed=250, hybrid_api_ratio=0.2):\n    api_only = daily_k_calls * 30 * api_unit\n    hybrid = local_fixed * 0.7 + api_only * hybrid_api_ratio\n    return {"api_only": round(api_only), "hybrid": round(hybrid)}\nprint(monthly_tco_10k_krw(60))`
+      },
+      {
+        ch: 8, part: 3, title: "글로벌 5개국 모듈 조합 & 공급망 인터페이스 검증기",
+        desc: "미국(프레임워크)·일본(수집)·한국(효율화)·중국(힘 제어)·인도(안전 정렬) 모듈 결합 시 계약 정합성을 검사합니다.",
+        controls: [
+          { id: "coordStd", type: "toggle", label: "공통 좌표계·단위 어댑터 적용", val: true },
+          { id: "ftLoopHz", type: "range", label: "하위 힘/토크 제어 주기 (Hz)", min: 10, max: 100, step: 10, val: 40 },
+          { id: "koContrast", type: "toggle", label: "한국어 부정·생략 반사실 대조셋", val: true }
+        ],
+        fault: { coordStd: false, ftLoopHz: 10, koContrast: false },
+        evalFn: (s) => {
+          const score = (s.coordStd ? 40 : 5) + (s.koContrast ? 30 : 8) + Math.min(30, s.ftLoopHz * 0.7);
+          const ok = s.coordStd && s.koContrast && s.ftLoopHz >= 40;
+          return {
+            verdict: ok ? "PASS · 5개국 모듈 통합 정합" : "FAIL · 인터페이스 불일치 감지",
+            ok,
+            kpis: [
+              { label: "통합 정합 점수", val: Math.round(score) + " / 100" },
+              { label: "힘 제어 주기", val: s.ftLoopHz + " Hz" },
+              { label: "부정 발화 방어", val: s.koContrast ? "통과" : "미흡" }
+            ],
+            bars: [
+              { name: "좌표·단위 계약", v: s.coordStd ? 100 : 15, c: s.coordStd ? "#10B981" : "#EF4444" },
+              { name: "힘 제어 응답", v: Math.min(100, s.ftLoopHz * 2), c: "#38BDF8" },
+              { name: "한국어 부정 대조", v: s.koContrast ? 95 : 25, c: "#F59E0B" }
+            ],
+            insight: ok ? "다국적 공개 자산을 표준 어댑터 계약 위에서 안전하게 결합해 특정 벤더 종속 없이 조립·서비스 파이프라인을 구동합니다." : "어댑터 미적용 또는 낮은 제어 주기(40Hz 미만)로 커넥터 파손 및 부정 지시 오실행 위험이 높습니다.",
+            log: { coord_adapter: s.coordStd, ft_hz: s.ftLoopHz, ko_contrast: s.koContrast, integration_score: Math.round(score) }
+          };
+        },
+        code: `def verify_global_adapter(coord_aligned=True, ft_hz=40, ko_contrast=True):\n    issues = []\n    if not coord_aligned: issues.append("COORD_SIGN_MISMATCH")\n    if ft_hz < 40: issues.append("LOW_FT_LOOP_HZ")\n    if not ko_contrast: issues.append("KO_NEGATION_GAP")\n    return {"ok": len(issues) == 0, "issues": issues}\nprint(verify_global_adapter())`
+      },
+      {
+        ch: 9, part: 4, title: "시점 정합(Point-in-Time) 피처 조인 & 미래 누수 탐지 랩",
+        desc: "event_time과 available_at의 지연 격차를 시뮬레이션해 미래 정보 누수(Leakage) 0건을 검증합니다.",
+        controls: [
+          { id: "pitJoin", type: "toggle", label: "available_at <= as_of PIT 조인 강제", val: true },
+          { id: "ingestDelay", type: "range", label: "파이프라인 수집 지연 (초)", min: 0, max: 30, step: 2, val: 6 },
+          { id: "occlFlag", type: "toggle", label: "가림(Occlusion) 결측 플래그 보존", val: true }
+        ],
+        fault: { pitJoin: false, ingestDelay: 20, occlFlag: false },
+        evalFn: (s) => {
+          const leaks = s.pitJoin ? 0 : Math.max(1, Math.round(s.ingestDelay * 0.8));
+          const pollution = s.occlFlag ? 0 : 18.5;
+          const ok = leaks === 0 && s.occlFlag;
+          return {
+            verdict: ok ? "PASS · 미래 누수 0건 확인" : "FAIL · PIT 누수 / 결측 오염",
+            ok,
+            kpis: [
+              { label: "미래 누수 건수", val: leaks + " 건" },
+              { label: "결측 보간 오염률", val: pollution.toFixed(1) + "%" },
+              { label: "수집 지연 오프셋", val: s.ingestDelay + " 초" }
+            ],
+            bars: [
+              { name: "PIT 무결성", v: leaks === 0 ? 100 : 20, c: leaks === 0 ? "#10B981" : "#EF4444" },
+              { name: "결측 분리도", v: s.occlFlag ? 100 : 25, c: "#38BDF8" },
+              { name: "시점 정합 신뢰", v: ok ? 98 : 35, c: "#F59E0B" }
+            ],
+            insight: s.pitJoin ? `available_at <= as_of 조건으로 ${s.ingestDelay}초 지연 환경에서도 미래 누수 0건을 보장합니다.` : `event_time만으로 조인해 ${leaks}건의 미래 라벨이 학습 피처로 누수되었습니다!`,
+            log: { pit_enforced: s.pitJoin, ingest_delay_s: s.ingestDelay, future_leakage_count: leaks, occlusion_preserved: s.occlFlag }
+          };
+        },
+        code: `def pit_filter(events, as_of):\n    return [e for e in events if e["available_at"] <= as_of]\nprint(pit_filter([{"id": 1, "event_time": 10, "available_at": 16}], as_of=12))`
+      },
+      {
+        ch: 10, part: 4, title: "MCP 권한 게이트 & RFC 9110 Idempotency-Key 멱등성 랩",
+        desc: "네트워크 타임아웃 재시도 시 Idempotency-Key 유무에 따른 중복 발주 사고와 409/캐시 응답 차이를 시뮬레이션합니다.",
+        controls: [
+          { id: "idemKey", type: "toggle", label: "Idempotency-Key 멱등성 게이트", val: true },
+          { id: "retries", type: "range", label: "타임아웃 클라이언트 재시도 횟수", min: 1, max: 5, step: 1, val: 3 },
+          { id: "authMode", type: "select", label: "승인 정책 모드", options: [["ask", "매번 확인 (ask_each_time)"], ["pre", "범위 제한 사전 승인"], ["none", "무승인 자동 실행 (위험)"]], val: "ask" }
+        ],
+        fault: { idemKey: false, retries: 4, authMode: "none" },
+        evalFn: (s) => {
+          const actualExec = s.idemKey ? 1 : s.retries;
+          const dupOrders = actualExec - 1;
+          const unauthRisk = s.authMode === "none" ? 100 : (s.authMode === "pre" ? 15 : 0);
+          const ok = dupOrders === 0 && s.authMode !== "none";
+          return {
+            verdict: ok ? "PASS · 멱등 실행 1회 · 승인 준수" : "FAIL · 중복 실행 또는 무승인 위험",
+            ok,
+            kpis: [
+              { label: "실제 도구 실행 횟수", val: actualExec + " 회" },
+              { label: "중복 사고 건수", val: dupOrders + " 건" },
+              { label: "무승인 위험도", val: unauthRisk + "%" }
+            ],
+            bars: [
+              { name: "멱등성 안전도", v: dupOrders === 0 ? 100 : Math.max(10, 100 - dupOrders * 25), c: dupOrders === 0 ? "#10B981" : "#EF4444" },
+              { name: "권한 게이트 점수", v: 100 - unauthRisk, c: "#38BDF8" },
+              { name: "영수증 대조 일치", v: ok ? 100 : 30, c: "#F59E0B" }
+            ],
+            insight: `${s.retries}회 재시도 요청에 대해 ${s.idemKey ? "동일 Idempotency-Key를 감지해 실제 실행은 정확히 1회만 수행하고 캐시 영수증을 반환했습니다." : `멱등성 키가 없어 ${actualExec}중 중복 실행(${dupOrders}건 사고)이 발생했습니다!`}`,
+            log: { idempotency_key: s.idemKey, client_retries: s.retries, actual_executions: actualExec, auth_mode: s.authMode }
+          };
+        },
+        code: `SEEN = {}\ndef mcp_execute(idem_key, fn):\n    if idem_key in SEEN: return {"status": "REPLAYED", "receipt": SEEN[idem_key]}\n    SEEN[idem_key] = fn()\n    return {"status": "EXECUTED", "receipt": SEEN[idem_key]}\nprint(mcp_execute("req-01", lambda: "OK"), mcp_execute("req-01", lambda: "OK"))`
+      },
+      {
+        ch: 11, part: 4, title: "다인 공유 공간 메모리 충돌 해소 & W3C DPV 동의 철회",
+        desc: "가족·동료 공유 공간에서 명시 발화 vs 암묵 추정 선호 우선순위와 비동의자 격리 규칙을 테스트합니다.",
+        controls: [
+          { id: "sourceTag", type: "toggle", label: "선호 출처(명시 vs 암묵) 분리 태깅", val: true },
+          { id: "guestPresent", type: "toggle", label: "비동의 게스트 동석 감지", val: true },
+          { id: "dpvRevoke", type: "toggle", label: "W3C DPV 동의 철회 즉시 격리", val: true }
+        ],
+        fault: { sourceTag: false, guestPresent: true, dpvRevoke: false },
+        evalFn: (s) => {
+          const conflictErr = s.sourceTag ? 0 : 1;
+          const privacyLeak = (s.guestPresent && !s.dpvRevoke) ? 1 : 0;
+          const ok = conflictErr === 0 && privacyLeak === 0;
+          return {
+            verdict: ok ? "PASS · 선호 충돌·프라이버시 안전" : "FAIL · 선호 덮어쓰기 / 비동의 누출",
+            ok,
+            kpis: [
+              { label: "선호 충돌 오류", val: conflictErr + " 건" },
+              { label: "비동의자 데이터 누출", val: privacyLeak + " 건" },
+              { label: "게스트 모드 상태", val: s.guestPresent ? "격리 활성" : "일반" }
+            ],
+            bars: [
+              { name: "출처 우선순위 정확", v: s.sourceTag ? 100 : 25, c: "#38BDF8" },
+              { name: "동의 격리 준수", v: privacyLeak === 0 ? 100 : 10, c: privacyLeak === 0 ? "#10B981" : "#EF4444" },
+              { name: "메모리 정합성", v: ok ? 98 : 30, c: "#F59E0B" }
+            ],
+            insight: ok ? "명시 발화 규칙이 암묵 추정을 우선하고, 게스트 동석 시 개인 기억 조회와 저장이 즉시 격리됩니다." : "선호 출처 미분리 또는 DPV 동의 철회 미연동으로 타인의 선호가 오염되거나 비동의자 발화가 저장되었습니다.",
+            log: { source_tagged: s.sourceTag, guest_present: s.guestPresent, dpv_isolated: s.dpvRevoke, leak_count: privacyLeak }
+          };
+        },
+        code: `def resolve_preference(explicit_rule, implicit_guess, guest_present):\n    if guest_present: return {"action": "ASK_USER", "reason": "GUEST_PRIVACY_GUARD"}\n    return {"action": explicit_rule or implicit_guess, "source": "explicit" if explicit_rule else "implicit"}\nprint(resolve_preference("lower_shelf", "upper_shelf", False))`
+      },
+      {
+        ch: 12, part: 5, title: "TASK.md 완료 계약 & Liar Atlas Lie Gap = 0.00 게이트",
+        desc: "문서에 체크([x])된 항목과 실제 JSON 증거 리포트를 대조해 Lie Gap(거짓 완료 격차)을 자동 산출합니다.",
+        controls: [
+          { id: "checked", type: "range", label: "TASK.md 체크 완료 항목 수", min: 1, max: 10, step: 1, val: 6 },
+          { id: "evidenced", type: "range", label: "실제 증거 JSON 통과 항목 수", min: 0, max: 10, step: 1, val: 6 },
+          { id: "strictGate", type: "toggle", label: "CI 승격 차단 게이트 (Lie Gap == 0)", val: true }
+        ],
+        fault: { checked: 8, evidenced: 5, strictGate: true },
+        evalFn: (s) => {
+          const ev = Math.min(s.checked, s.evidenced);
+          const lieGap = (s.checked - ev) / s.checked;
+          const ok = lieGap === 0;
+          return {
+            verdict: ok ? "GO · Lie Gap 0.00 승격 승인" : "NO-GO · 허위 완료 차단",
+            ok,
+            kpis: [
+              { label: "Lie Gap", val: lieGap.toFixed(2) },
+              { label: "증거 미검증 항목", val: (s.checked - ev) + " 건" },
+              { label: "릴리스 판정", val: ok ? "승격(GO)" : (s.strictGate ? "차단" : "경고") }
+            ],
+            bars: [
+              { name: "문서 체크율", v: 100, c: "#64748B" },
+              { name: "실제 증거 일치율", v: (ev / s.checked) * 100, c: ok ? "#10B981" : "#EF4444" },
+              { name: "게이트 신뢰도", v: ok ? 100 : 15, c: "#F59E0B" }
+            ],
+            insight: ok ? `체크된 ${s.checked}개 항목 모두 실행 증거와 1:1 일치(Lie Gap = 0.00)하여 스테이지 게이트를 통과했습니다.` : `${s.checked - ev}개 항목이 증거 없이 완료 표시되어 Lie Gap = ${lieGap.toFixed(2)}로 배포가 차단되었습니다.`,
+            log: { checked: s.checked, evidenced: ev, lie_gap: +lieGap.toFixed(3), promote: ok }
+          };
+        },
+        code: `def evaluate_lie_gap(checked_ids, verified_ids):\n    unverified = set(checked_ids) - set(verified_ids)\n    gap = len(unverified) / max(1, len(checked_ids))\n    return {"lie_gap": round(gap, 3), "gate": "GO" if gap == 0 else "NO-GO"}\nprint(evaluate_lie_gap(["SG1", "SG2", "SG3"], ["SG1", "SG2", "SG3"]))`
+      },
+      {
+        ch: 13, part: 5, title: "공개 VLA 양자화(FP16→Q4) 정밀도-지연 & Lock 무결성 랩",
+        desc: "양자화 비트 수에 따른 VRAM 절감, 추론 지연 단축, 파지 성공률 트레이드오프와 SHA-256 Lock 검증을 실험합니다.",
+        controls: [
+          { id: "quant", type: "select", label: "양자화 정밀도", options: [["fp16", "FP16 (원본 16비트)"], ["q8", "Q8_0 (8비트)"], ["q4", "Q4_K_M (4비트 권장)"], ["q2", "Q2_K (2비트 극압축)"]], val: "q4" },
+          { id: "shaLock", type: "toggle", label: "SHA-256 가중치 Lock 무결성 검증", val: true }
+        ],
+        fault: { quant: "q2", shaLock: false },
+        evalFn: (s) => {
+          const map = { fp16: [14.2, 310, 92], q8: [7.6, 165, 91.2], q4: [4.3, 92, 89.5], q2: [2.6, 74, 61.0] };
+          const [vram, lat, acc] = map[s.quant];
+          const ok = vram <= 6.0 && acc >= 85 && s.shaLock;
+          return {
+            verdict: ok ? "PASS · 6GB 실시간 패키징 적합" : "FAIL · VRAM 초과 / 정밀도 붕괴",
+            ok,
+            kpis: [
+              { label: "필요 VRAM", val: vram.toFixed(1) + " GB" },
+              { label: "추론 지연", val: lat + " ms" },
+              { label: "파지 성공률", val: acc.toFixed(1) + "%" }
+            ],
+            bars: [
+              { name: "파지 성공률", v: acc, c: acc >= 85 ? "#10B981" : "#EF4444" },
+              { name: "6GB 수용 여유", v: Math.max(5, Math.min(100, (6.5 - vram) * 20)), c: "#38BDF8" },
+              { name: "속도 점수", v: Math.max(10, 100 - lat / 3.5), c: "#F59E0B" }
+            ],
+            insight: `${s.quant.toUpperCase()} 설정은 VRAM ${vram}GB·지연 ${lat}ms·성공률 ${acc}%를 보입니다. ${s.quant === "q4" ? "Q4_K_M은 6GB 로컬 환경에서 정밀도 손실을 최소화하는 최적 균형점입니다." : ""}`,
+            log: { quant: s.quant, vram_gb: vram, latency_ms: lat, acc_pct: acc, sha256_verified: s.shaLock }
+          };
+        },
+        code: `import hashlib\ndef verify_weight_sha256(data_bytes, expected_hex):\n    actual = hashlib.sha256(data_bytes).hexdigest()\n    return {"match": actual == expected_hex, "sha256": actual[:16]}\nprint(verify_weight_sha256(b"vla-q4-weights", hashlib.sha256(b"vla-q4-weights").hexdigest()))`
+      },
+      {
+        ch: 14, part: 5, title: "스마트글래스 BEGIN IMMEDIATE 동시성 게이트 & 망 단절 복구",
+        desc: "지하 설비 정비 중 LAN 음영구역 단절과 동시 중복 승인 요청을 SQLite 원자적 트랜잭션으로 방어합니다.",
+        controls: [
+          { id: "beginImm", type: "toggle", label: "SQLite BEGIN IMMEDIATE 원자적 소비", val: true },
+          { id: "offlineSec", type: "range", label: "LAN 음영 단절 시간 (초)", min: 0, max: 120, step: 10, val: 45 },
+          { id: "tokenTtl", type: "range", label: "승인 토큰 TTL (초)", min: 15, max: 120, step: 15, val: 60 }
+        ],
+        fault: { beginImm: false, offlineSec: 90, tokenTtl: 30 },
+        evalFn: (s) => {
+          const raceDup = s.beginImm ? 0 : 1;
+          const expiredBlocked = s.offlineSec > s.tokenTtl ? "403 만료 차단(안전)" : "유효 실행";
+          const ok = raceDup === 0;
+          return {
+            verdict: ok ? "PASS · 원자적 소비·단절 복원 정상" : "FAIL · 동시 승인 Race Condition",
+            ok,
+            kpis: [
+              { label: "중복 소비 사고", val: raceDup + " 건" },
+              { label: "재연결 토큰 판정", val: s.offlineSec > s.tokenTtl ? "HTTP 403" : "HTTP 200" },
+              { label: "오프라인 큐 상태", val: "읽기 전용 유지" }
+            ],
+            bars: [
+              { name: "동시성 안전도", v: s.beginImm ? 100 : 15, c: s.beginImm ? "#10B981" : "#EF4444" },
+              { name: "토큰 유효 여유", v: Math.max(10, Math.min(100, (s.tokenTtl - s.offlineSec + 60))), c: "#38BDF8" },
+              { name: "복구 무결성", v: ok ? 98 : 30, c: "#F59E0B" }
+            ],
+            insight: `단절 ${s.offlineSec}초 후 재연결 시 ${expiredBlocked} 처리됩니다. ${s.beginImm ? "BEGIN IMMEDIATE 잠금으로 2개 동시 요청 중 1건만 승인 소비됩니다." : "잠금 부재로 동일 토큰이 2회 소비되는 경쟁 상태가 발생했습니다!"}`,
+            log: { begin_immediate: s.beginImm, offline_s: s.offlineSec, token_ttl_s: s.tokenTtl, race_dup: raceDup }
+          };
+        },
+        code: `import sqlite3\ndef consume_token_atomic(conn, tok):\n    conn.execute("BEGIN IMMEDIATE")\n    cur = conn.execute("UPDATE approvals SET used=1 WHERE token=? AND used=0", (tok,))\n    conn.commit()\n    return cur.rowcount == 1  # 정확히 1회만 True`
+      },
+      {
+        ch: 15, part: 5, title: "500ms 선제 추론 · 257채널 0.2초 어택 타이밍 & EchoGuard 랩",
+        desc: "대화 턴 종료 후 500ms 반응 예산과 CPU 물리 합성 0.2초 어택 타이밍, 스피커폰 에코 차단을 검증합니다.",
+        controls: [
+          { id: "preempt", type: "toggle", label: "500ms 선제 추론 (Preemptive Draft)", val: true },
+          { id: "echoGuard", type: "toggle", label: "SelfVoiceEchoGuard 4계층 방어", val: true },
+          { id: "attackMs", type: "range", label: "물리 합성 어택 타이밍 (ms)", min: 80, max: 450, step: 10, val: 200 }
+        ],
+        fault: { preempt: false, echoGuard: false, attackMs: 410 },
+        evalFn: (s) => {
+          const e2eMs = (s.preempt ? 290 : 690) + Math.round(s.attackMs * 0.45);
+          const attackOk = s.attackMs >= 150 && s.attackMs <= 250;
+          const ok = e2eMs <= 500 && attackOk && s.echoGuard;
+          return {
+            verdict: ok ? "PASS · 500ms · 0.2s 어택 합격" : "FAIL · 지연 초과 또는 에코 누출",
+            ok,
+            kpis: [
+              { label: "종단 턴 응답 (T1~T5)", val: e2eMs + " ms" },
+              { label: "어택 타이밍 판정", val: attackOk ? "PASS (0.2s대)" : "FAIL" },
+              { label: "자가음성 에코", val: s.echoGuard ? "차단됨" : "오인식 발생" }
+            ],
+            bars: [
+              { name: "500ms 예산 준수", v: Math.max(5, Math.min(100, (700 - e2eMs) / 4)), c: e2eMs <= 500 ? "#10B981" : "#EF4444" },
+              { name: "어택 정밀도", v: attackOk ? 96 : 35, c: "#38BDF8" },
+              { name: "에코 방어력", v: s.echoGuard ? 100 : 15, c: "#F59E0B" }
+            ],
+            insight: `선제 추론 ${s.preempt ? "활성" : "비활성"}으로 종단 응답은 ${e2eMs}ms이며, 257채널 어택 타이밍(${s.attackMs}ms)은 ${attackOk ? "0.2초 기준 대역 내" : "기준 이탈"}입니다.`,
+            log: { preemptive: s.preempt, e2e_ms: e2eMs, attack_ms: s.attackMs, echo_guard: s.echoGuard, channels: 257 }
+          };
+        },
+        code: `def verify_attack_signature(peak_ms, lo=150, hi=250):\n    return {"peak_ms": peak_ms, "pass": lo <= peak_ms <= hi}\nprint(verify_attack_signature(200), verify_attack_signature(410))`
+      },
+      {
+        ch: 16, part: 5, title: "6GB 로컬 온프레미스 VRAM · 전력(Wh) · 열 스로틀링 계산기",
+        desc: "RTX 4050 Laptop 6GB 기준으로 모델 가중치·KV 캐시·장기기억 분리와 8시간 연속 구동 전력(Wh)을 산출합니다.",
+        controls: [
+          { id: "modelGb", type: "range", label: "양자화 모델 가중치 (GB)", min: 2.0, max: 5.5, step: 0.2, val: 3.6 },
+          { id: "kvGb", type: "range", label: "KV 캐시 예약 (GB)", min: 0.4, max: 2.4, step: 0.2, val: 1.2 },
+          { id: "diskKms", type: "toggle", label: "장기기억 디스크(SQLite) 분리", val: true }
+        ],
+        fault: { modelGb: 5.0, kvGb: 1.8, diskKms: false },
+        evalFn: (s) => {
+          const kmsVram = s.diskKms ? 0.1 : 1.1;
+          const totalVram = s.modelGb + s.kvGb + kmsVram + 0.4;
+          const powerW = 18 + totalVram * 3.1;
+          const ok = totalVram <= 5.8;
+          return {
+            verdict: ok ? "PASS · 6GB VRAM 안전 마진" : "FAIL · VRAM OOM / 스로틀링",
+            ok,
+            kpis: [
+              { label: "총 VRAM 점유", val: totalVram.toFixed(2) + " / 6.0 GB" },
+              { label: "예상 소비 전력", val: powerW.toFixed(1) + " W" },
+              { label: "열 스로틀링 위험", val: totalVram > 5.8 ? "높음" : "안정" }
+            ],
+            bars: [
+              { name: "VRAM 여유율", v: Math.max(0, Math.min(100, (6.0 - totalVram) / 6.0 * 100 + 30)), c: ok ? "#10B981" : "#EF4444" },
+              { name: "전력 효율성", v: Math.max(10, 100 - powerW * 1.4), c: "#38BDF8" },
+              { name: "기억 분리 점수", v: s.diskKms ? 100 : 25, c: "#F59E0B" }
+            ],
+            insight: `총 VRAM 점유는 ${totalVram.toFixed(2)}GB(소비전력 약 ${powerW.toFixed(1)}W)입니다. ${ok ? "6GB 상한 내 안전 마진을 확보해 장시간 안정 구동이 가능합니다." : "6GB VRAM을 초과해 스왑 지연 또는 OOM 크래시가 발생합니다!"}`,
+            log: { vram_gb: +totalVram.toFixed(2), limit_gb: 6.0, power_w: +powerW.toFixed(1), disk_kms_split: s.diskKms }
+          };
+        },
+        code: `def check_6gb_budget(model_gb=3.6, kv_gb=1.2, overhead_gb=0.5):\n    total = round(model_gb + kv_gb + overhead_gb, 2)\n    return {"total_gb": total, "margin_gb": round(6.0 - total, 2), "ok": total <= 5.8}\nprint(check_6gb_budget())`
+      },
+      {
+        ch: 17, part: 5, title: "4계층 통합 성능평가 하네스 & Go/No-Go 배포 심의 엔진",
+        desc: "지각·기억·도구(pass^k)·엣지(W/ms) 4계층 지표를 통합 판정해 릴리스 Go/No-Go 결정을 자동 산출합니다.",
+        controls: [
+          { id: "l1", type: "range", label: "L1 지각·조작 성공률 (%)", min: 50, max: 100, step: 1, val: 89 },
+          { id: "l2", type: "range", label: "L2 기억 정합성 (%)", min: 50, max: 100, step: 1, val: 94 },
+          { id: "l3", type: "range", label: "L3 도구 pass^k (%)", min: 50, max: 100, step: 1, val: 84 },
+          { id: "l4", type: "range", label: "L4 엣지 지연·전력 준수 (%)", min: 50, max: 100, step: 1, val: 91 }
+        ],
+        fault: { l1: 92, l2: 95, l3: 58, l4: 90 },
+        evalFn: (s) => {
+          const minLayer = Math.min(s.l1, s.l2, s.l3, s.l4);
+          const avg = (s.l1 + s.l2 + s.l3 + s.l4) / 4;
+          const ok = minLayer >= 80;
+          return {
+            verdict: ok ? "GO · 전 4계층 합격선 통과" : "NO-GO · 취약 계층 보완 필요",
+            ok,
+            kpis: [
+              { label: "최저 계층 점수", val: minLayer + "%" },
+              { label: "4계층 평균", val: avg.toFixed(1) + "%" },
+              { label: "배포 판정", val: ok ? "GO" : "NO-GO" }
+            ],
+            bars: [
+              { name: "L1 지각·조작", v: s.l1, c: s.l1 >= 80 ? "#10B981" : "#EF4444" },
+              { name: "L2 기억·KMS", v: s.l2, c: s.l2 >= 80 ? "#38BDF8" : "#EF4444" },
+              { name: "L3 도구 pass^k", v: s.l3, c: s.l3 >= 80 ? "#F59E0B" : "#EF4444" },
+              { name: "L4 엣지·전력", v: s.l4, c: s.l4 >= 80 ? "#8B5CF6" : "#EF4444" }
+            ],
+            insight: ok ? "평균이 아니라 4계층 모두 80% 최저 합격선을 통과해 프로덕션 배포 승인이 가능합니다." : `평균은 ${avg.toFixed(1)}%지만 최저 계층이 ${minLayer}%로 80% 하한에 미달해 Go/No-Go 심의에서 차단됩니다.`,
+            log: { L1: s.l1, L2: s.l2, L3: s.l3, L4: s.l4, min_layer: minLayer, decision: ok ? "GO" : "NO-GO" }
+          };
+        },
+        code: `def go_nogo_gate(scores, floor=80):\n    weak = {k: v for k, v in scores.items() if v < floor}\n    return {"decision": "GO" if not weak else "NO-GO", "failed_layers": weak}\nprint(go_nogo_gate({"L1": 89, "L2": 94, "L3": 84, "L4": 91}))`
+      },
+      {
+        ch: 18, part: 5, title: "잊힐 권리 delete_session() 연쇄 삭제 전파 & 거버넌스 감사",
+        desc: "사용자 삭제 요청 시 SQLite·벡터 인덱스·캐시 잔존 흔적 0건(deletion_residual_hits == 0)과 킬스위치 응답을 검증합니다.",
+        controls: [
+          { id: "cascadeSql", type: "toggle", label: "SQLite 세션·이벤트 연쇄 삭제", val: true },
+          { id: "cascadeVec", type: "toggle", label: "벡터 인덱스(FAISS/S3) 임베딩 제거", val: true },
+          { id: "killSwitch", type: "toggle", label: "하드웨어 비상정지 킬스위치 연동", val: true }
+        ],
+        fault: { cascadeSql: true, cascadeVec: false, killSwitch: false },
+        evalFn: (s) => {
+          const residual = (s.cascadeSql ? 0 : 14) + (s.cascadeVec ? 0 : 7);
+          const ok = residual === 0 && s.killSwitch;
+          return {
+            verdict: ok ? "PASS · 잔존 0건 · 거버넌스 적합" : "FAIL · 삭제 누락 / 안전 미준수",
+            ok,
+            kpis: [
+              { label: "삭제 잔존 흔적", val: residual + " 건" },
+              { label: "킬스위치 상태", val: s.killSwitch ? "즉시 차단" : "미연동" },
+              { label: "규제 감사 판정", val: ok ? "적합" : "부적합" }
+            ],
+            bars: [
+              { name: "SQLite 삭제 전파", v: s.cascadeSql ? 100 : 10, c: s.cascadeSql ? "#10B981" : "#EF4444" },
+              { name: "벡터 인덱스 삭제", v: s.cascadeVec ? 100 : 10, c: s.cascadeVec ? "#38BDF8" : "#EF4444" },
+              { name: "물리 안전 킬스위치", v: s.killSwitch ? 100 : 10, c: s.killSwitch ? "#F59E0B" : "#EF4444" }
+            ],
+            insight: ok ? "SQLite와 벡터 인덱스 모두에서 세션 흔적이 0건으로 삭제 전파되었고, 감사 로그에는 비식별 Tombstone만 남습니다." : `삭제 후에도 ${residual}건의 잔존 데이터가 검색되어 개인정보보호법·잊힐 권리 감사에 위배됩니다!`,
+            log: { delete_sql: s.cascadeSql, delete_vec: s.cascadeVec, deletion_residual_hits: residual, kill_switch: s.killSwitch }
+          };
+        },
+        code: `def delete_session(sql_store, vec_store, sid):\n    sql_store.pop(sid, None)\n    vec_store.pop(sid, None)\n    residual = int(sid in sql_store) + int(sid in vec_store)\n    return {"deleted": sid, "deletion_residual_hits": residual}\nprint(delete_session({"s1": "raw"}, {"s1": [0.1, 0.2]}, "s1"))`
+      }
+    ];
+
+    let activeCh = 1;
+    let state = {};
+    let logs = [];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0");
+      setTimeout(() => t.classList.add("opacity-0"), 1800);
+    }
+
+    function getChapter(chNum) {
+      return CHAPTERS.find(c => c.ch === chNum) || CHAPTERS[0];
+    }
+
+    function initChapterState(chObj) {
+      state = {};
+      chObj.controls.forEach(c => { state[c.id] = c.val; });
+    }
+
+    function renderChapterList() {
+      const filter = document.getElementById("partFilter").value;
+      const list = document.getElementById("chapterList");
+      list.innerHTML = "";
+      CHAPTERS.filter(c => filter === "all" || String(c.part) === filter).forEach(c => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ch-btn w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-slate-400 transition flex items-start gap-2 " + (c.ch === activeCh ? "active" : "bg-white text-slate-800");
+        btn.innerHTML = `<span class="ch-tag shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-slate-100 text-slate-700">CH ${String(c.ch).padStart(2, "0")}</span><span class="text-xs font-semibold leading-snug">${c.title}</span>`;
+        btn.addEventListener("click", () => selectChapter(c.ch));
+        list.appendChild(btn);
+      });
+    }
+
+    function renderControls(chObj) {
+      const box = document.getElementById("controlsContainer");
+      box.innerHTML = "";
+      chObj.controls.forEach(ctrl => {
+        const wrap = document.createElement("div");
+        if (ctrl.type === "range") {
+          wrap.innerHTML = `
+            <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+              <label for="ctrl_${ctrl.id}">${ctrl.label}</label>
+              <span id="val_${ctrl.id}" class="font-bold text-[#1E3A5F]">${state[ctrl.id]}</span>
+            </div>
+            <input id="ctrl_${ctrl.id}" type="range" min="${ctrl.min}" max="${ctrl.max}" step="${ctrl.step}" value="${state[ctrl.id]}" class="w-full accent-[#1E3A5F] cursor-pointer" />
+          `;
+          wrap.querySelector("input").addEventListener("input", (e) => {
+            state[ctrl.id] = parseFloat(e.target.value);
+            document.getElementById("val_" + ctrl.id).textContent = state[ctrl.id];
+            runEvaluation(false);
+          });
+        } else if (ctrl.type === "toggle") {
+          wrap.innerHTML = `
+            <label class="flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              <span>${ctrl.label}</span>
+              <input id="ctrl_${ctrl.id}" type="checkbox" ${state[ctrl.id] ? "checked" : ""} class="w-4 h-4 accent-[#1E3A5F]" />
+            </label>
+          `;
+          wrap.querySelector("input").addEventListener("change", (e) => {
+            state[ctrl.id] = e.target.checked;
+            runEvaluation(false);
+          });
+        } else if (ctrl.type === "select") {
+          const opts = ctrl.options.map(([v, l]) => `<option value="${v}" ${state[ctrl.id] === v ? "selected" : ""}>${l}</option>`).join("");
+          wrap.innerHTML = `
+            <label for="ctrl_${ctrl.id}" class="block text-xs font-semibold text-slate-700 mb-1">${ctrl.label}</label>
+            <select id="ctrl_${ctrl.id}" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-medium text-slate-800">${opts}</select>
+          `;
+          wrap.querySelector("select").addEventListener("change", (e) => {
+            state[ctrl.id] = e.target.value;
+            runEvaluation(false);
+          });
+        }
+        box.appendChild(wrap);
+      });
+    }
+
+    function drawCanvas(bars, ok) {
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#0F172A";
+      ctx.fillRect(0, 0, W, H);
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148,163,184,0.16)";
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = 30 + g * 45;
+        ctx.beginPath(); ctx.moveTo(46, y); ctx.lineTo(W - 24, y); ctx.stroke();
+        ctx.fillStyle = "#64748B";
+        ctx.font = "11px Inter, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText((100 - g * 25) + "%", 38, y + 4);
+      }
+
+      // 80% threshold line
+      const yThresh = 30 + 0.2 * 180;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.7)";
+      ctx.beginPath(); ctx.moveTo(46, yThresh); ctx.lineTo(W - 24, yThresh); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Bars
+      const count = bars.length;
+      const plotW = W - 80;
+      const bw = Math.min(82, plotW / (count * 1.7));
+      const gap = (plotW - bw * count) / (count + 1);
+      bars.forEach((b, i) => {
+        const x = 50 + gap + i * (bw + gap);
+        const pct = Math.max(0, Math.min(100, b.v));
+        const bh = (pct / 100) * 180;
+        const y = 210 - bh;
+        ctx.fillStyle = b.c;
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, bh, [6, 6, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = "#F8FAFC";
+        ctx.font = "bold 12px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(pct.toFixed(1) + "%", x + bw / 2, Math.max(20, y - 7));
+
+        ctx.fillStyle = "#CBD5E1";
+        ctx.font = "11px Inter, sans-serif";
+        ctx.fillText(b.name, x + bw / 2, 234);
+      });
+    }
+
+    function runEvaluation(appendLog) {
+      const chObj = getChapter(activeCh);
+      const res = chObj.evalFn(state);
+
+      const vEl = document.getElementById("labVerdict");
+      vEl.textContent = res.verdict;
+      vEl.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold border " + (res.ok ? "bg-emerald-50 text-emerald-800 border-emerald-300" : "bg-rose-50 text-rose-800 border-rose-300");
+
+      const kpiRow = document.getElementById("kpiRow");
+      kpiRow.innerHTML = res.kpis.map(k => `
+        <div class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+          <div class="text-[11px] font-semibold text-slate-500">${k.label}</div>
+          <div class="text-base font-extrabold text-slate-900 mt-0.5">${k.val}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("simInsight").textContent = res.insight;
+      drawCanvas(res.bars, res.ok);
+
+      if (appendLog) {
+        const entry = Object.assign({ ts: new Date().toISOString().slice(11, 19), ch: "CH" + String(activeCh).padStart(2, "0") }, res.log);
+        logs.unshift(JSON.stringify(entry));
+        if (logs.length > 12) logs.pop();
+        document.getElementById("eventLog").textContent = logs.join("\n");
+      }
+    }
+
+    function selectChapter(chNum) {
+      activeCh = chNum;
+      const chObj = getChapter(chNum);
+      initChapterState(chObj);
+      document.getElementById("labMeta").textContent = `PART 0${chObj.part} · CHAPTER ${String(chObj.ch).padStart(2, "0")}`;
+      document.getElementById("labTitle").textContent = chObj.title;
+      document.getElementById("labDesc").textContent = chObj.desc;
+      document.getElementById("codePreview").textContent = chObj.code;
+      renderChapterList();
+      renderControls(chObj);
+      runEvaluation(true);
+    }
+
+    document.getElementById("partFilter").addEventListener("change", renderChapterList);
+    document.getElementById("btnRunSim").addEventListener("click", () => {
+      runEvaluation(true);
+      showToast("시뮬레이션 실행 및 감사 로그 기록 완료");
+    });
+    document.getElementById("btnInjectFault").addEventListener("click", () => {
+      const chObj = getChapter(activeCh);
+      Object.assign(state, chObj.fault);
+      renderControls(chObj);
+      runEvaluation(true);
+      showToast("현장 장애 시나리오를 주입했습니다");
+    });
+    document.getElementById("btnResetLab").addEventListener("click", () => {
+      selectChapter(activeCh);
+      showToast("현재 장의 파라미터를 기본값으로 초기화했습니다");
+    });
+    document.getElementById("btnClearLog").addEventListener("click", () => {
+      logs = [];
+      document.getElementById("eventLog").textContent = "";
+    });
+    function buildCurrentChapterPython() {
+      const chObj = getChapter(activeCh);
+      const pad = String(chObj.ch).padStart(2, "0");
+      const paramLines = chObj.controls.map(c => `#   - ${c.label}: ${state[c.id]}`).join("\n");
+      return `# ============================================================================\n` +
+             `# 『VLAM 서비스 구축』 제${chObj.ch}장 실습 코드 — ${chObj.title}\n` +
+             `# Google Colab 새 노트 셀에 붙여넣고 Shift+Enter로 바로 실행하세요 (무료 CPU 지원)\n` +
+             `# 현재 시뮬레이터 설정값:\n${paramLines}\n` +
+             `# ============================================================================\n\n` +
+             chObj.code + "\n";
+    }
+
+    function flashCopySuccess() {
+      const btn = document.getElementById("btnCopyCode");
+      const badge = document.getElementById("copyHintBadge");
+      btn.textContent = "복사 완료 ✓";
+      btn.classList.remove("bg-[#1E3A5F]");
+      btn.classList.add("bg-emerald-600");
+      badge.textContent = "복사 완료 ✓";
+      showToast("코드가 복사되었습니다! Colab 셀에 Ctrl+V 후 Shift+Enter로 실행하세요");
+      setTimeout(() => {
+        btn.textContent = "코드 복사";
+        btn.classList.remove("bg-emerald-600");
+        btn.classList.add("bg-[#1E3A5F]");
+        badge.textContent = "클릭해서 복사";
+      }, 1800);
+    }
+
+    function copyCurrentCode() {
+      const text = buildCurrentChapterPython();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(flashCopySuccess).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        flashCopySuccess();
+      } catch (e) {
+        showToast("복사에 실패했습니다. .py 다운로드 버튼을 이용해 주세요");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadCurrentPy() {
+      const pad = String(activeCh).padStart(2, "0");
+      const fname = `VLAM_CH${pad}_lab.py`;
+      triggerDownload(fname, buildCurrentChapterPython(), "text/x-python;charset=utf-8");
+      showToast(`${fname} 파일을 내려받았습니다`);
+    }
+
+    function downloadFullIpynb() {
+      const cells = [
+        {
+          cell_type: "markdown",
+          metadata: {},
+          source: [
+            "# 『VLAM 서비스 구축: 보는 AI에서 행동하는 서비스까지』 전 18장 Google Colab 실습 워크북\n",
+            "\n",
+            "저자: **정재용** | 대상: 제1장~제18장 전 권 동반 실습\n",
+            "\n",
+            "## 사용 방법 (1분 시작 가이드)\n",
+            "1. **전체 실행**: 상단 메뉴에서 **`런타임(Runtime)` → `모두 실행(Run all)`**을 클릭하면 1장부터 18장까지 순서대로 실행됩니다.\n",
+            "2. **개별 장 실행**: 원하는 장의 코드 셀 왼쪽 **▶ 버튼**을 누르거나 셀을 클릭한 뒤 **`Shift + Enter`**를 누르세요.\n",
+            "3. **환경 요구사항**: 외부 유료 API 키나 GPU 없이 **무료 기본 CPU 런타임**에서 100% 바로 동작합니다.\n",
+            "4. **응용 실험**: 각 함수의 기본 인자(예: `bins=256`, `occlusion=0.10`, `vram_gb=6.0`)를 바꿔 재실행하며 경계 조건을 직접 확인해 보세요.\n"
+          ]
+        }
+      ];
+      CHAPTERS.forEach(c => {
+        const pad = String(c.ch).padStart(2, "0");
+        cells.push({
+          cell_type: "markdown",
+          metadata: {},
+          source: [
+            `## 제${c.ch}장 (PART 0${c.part}) · ${c.title}\n`,
+            `${c.desc}\n`
+          ]
+        });
+        const lines = c.code.split("\n").map((ln, idx, arr) => idx < arr.length - 1 ? ln + "\n" : ln);
+        cells.push({
+          cell_type: "code",
+          execution_count: null,
+          metadata: {},
+          outputs: [],
+          source: lines
+        });
+      });
+      const nb = {
+        nbformat: 4,
+        nbformat_minor: 5,
+        metadata: {
+          colab: { name: "VLAM_전18장_구글코랩_실습워크북.ipynb", provenance: [] },
+          kernelspec: { display_name: "Python 3", name: "python3" },
+          language_info: { name: "python" }
+        },
+        cells
+      };
+      triggerDownload("VLAM_전18장_구글코랩_실습워크북.ipynb", JSON.stringify(nb, null, 2), "application/x-ipynb+json;charset=utf-8");
+      showToast("전 18장 Google Colab 워크북(.ipynb)을 내려받았습니다");
+    }
+
+    document.getElementById("btnCopyCode").addEventListener("click", (e) => {
+      e.stopPropagation();
+      copyCurrentCode();
+    });
+    document.getElementById("codeBoxWrap").addEventListener("click", copyCurrentCode);
+    document.getElementById("codeBoxWrap").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copyCurrentCode(); }
+    });
+    document.getElementById("btnDownloadPy").addEventListener("click", downloadCurrentPy);
+    function downloadCurrentFixture() {
+      const chObj = getChapter(activeCh);
+      const pad = String(activeCh).padStart(2, "0");
+      const normalRes = chObj.evalFn(Object.assign({}, state));
+      const faultState = Object.assign({}, state, chObj.fault);
+      const faultRes = chObj.evalFn(faultState);
+      const rows = [
+        JSON.stringify({ scenario: "normal_baseline", chapter: `CH${pad}`, title: chObj.title, params: state, ok: normalRes.ok, verdict: normalRes.verdict, telemetry: normalRes.log }),
+        JSON.stringify({ scenario: "fault_injection", chapter: `CH${pad}`, title: chObj.title, params: faultState, ok: faultRes.ok, verdict: faultRes.verdict, telemetry: faultRes.log })
+      ].join("\n") + "\n";
+      const fname = `VLAM_CH${pad}_fixture.jsonl`;
+      triggerDownload(fname, rows, "application/x-ndjson;charset=utf-8");
+      showToast(`${fname} 샘플 센서·판정 픽스처를 내려받았습니다`);
+    }
+    document.getElementById("btnDownloadFixture").addEventListener("click", downloadCurrentFixture);
+
+    document.getElementById("btnDownloadIpynb").addEventListener("click", downloadFullIpynb);
+    document.getElementById("btnDownloadIpynbBottom").addEventListener("click", downloadFullIpynb);
+    document.getElementById("btnModalDownloadIpynb").addEventListener("click", downloadFullIpynb);
+
+    const guideModalEl = document.getElementById("guideModal");
+    function openGuideModal() { guideModalEl.classList.remove("hidden"); guideModalEl.classList.add("flex"); }
+    function closeGuideModal() { guideModalEl.classList.add("hidden"); guideModalEl.classList.remove("flex"); }
+    document.getElementById("btnOpenGuide").addEventListener("click", openGuideModal);
+    document.getElementById("btnCloseGuide").addEventListener("click", closeGuideModal);
+    guideModalEl.addEventListener("click", (e) => { if (e.target === guideModalEl) closeGuideModal(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeGuideModal(); });
+
+    window.addEventListener("DOMContentLoaded", () => selectChapter(1));
+  </script>
+</body>
+</html>
