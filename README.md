@@ -92,3 +92,10 @@ vlam-service-labs/
 - **검색 차단 기본 적용 완료**: 이 패키지의 `index.html`에는 `<meta name="robots" content="noindex, nofollow, noarchive">`가, 루트에는 `robots.txt (Disallow: /)`가 이미 포함되어 있어 Google·Naver 검색에 노출되지 않습니다.
 - **Google Colab 워크북**: `VLAM_전18장_구글코랩_실습워크북.ipynb`를 Google Drive에 올리고 공유 설정을 **`링크가 있는 모든 사용자 (뷰어)`**로 두면, 검색에는 전혀 노출되지 않으면서 책의 URL/QR을 아는 독자만 로그인 한 번으로 Colab에서 즉시 실행할 수 있습니다.
 - **웹 시뮬레이터(`index.html`)**: Netlify / Cloudflare Pages / Vercel에 Private Git 저장소를 연결해 추측하기 어려운 비공개 URL(예: `https://vlam-book-9f4k2x.pages.dev`)로 배포하면, GitHub 저장소는 **완전 Private**로 유지하면서도 책의 URL을 아는 독자만 로그인 없이 바로 웹 시뮬레이터를 실행할 수 있습니다.
+
+## 제15~18장 2차 심화 증보 및 실전 캐릭터·감사 실습 코드
+- `labs/sec15_11_avatar_pipeline.py`: 생성형 캐릭터 후보 탐색·단일 증분 정체성 유지 편집·I2V 클립·기본 아바타 롤백 파이프라인
+- `labs/sec15_11_split_composite_scrub.js` · `labs/spbk_character_scrub_live_demo.html`: 스피커스(`spbk.kr`) 21프레임 WebP Split-Composite(`y=455px`) Canvas 스크러빙 및 미오(Mio) 캐릭터 실구동 데모
+- `labs/sec16_07_vram_thermal_governor.py`: 6GB VRAM·히스테리시스 열 거버너·24회 지속 부하 자동 프로파일러
+- `labs/sec17_05_release_gate_engine.py`: 4계층 통계 검정(윌슨 95% CI·쌍체 맥니마)·`pass^5`·최악 코호트·`Lie Gap` 통합 판정기
+- `labs/sec18_06_governance_auditor.py` · `labs/sec18_06_notice_sbom_builder.py`: LLMOps PSI 드리프트·5중 저장소 삭제 전파 감사 및 4계층 IP 상속·`NOTICE`/CycloneDX SBOM 생성기
