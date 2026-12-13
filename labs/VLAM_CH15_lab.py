@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """『VLAM 서비스 구축』 제15장. 500ms 선제 추론 & 257채널 0.2초 어택 타이밍 검증"""
 
-import json, sys
-from pathlib import Path
-if "__file__" in globals():
-    sys.path.insert(0, str(Path(__file__).parent))
-from vlam_fixtures import ensure_fixtures
+import json
 
-trace = json.loads(ensure_fixtures()["ch15"].read_text(encoding="utf-8"))
+if __package__:
+    from .vlam_fixtures import read_fixture
+else:
+    from vlam_fixtures import read_fixture
+
+trace = json.loads(read_fixture("ch15"))
 peak_pt = max(trace["rig_trace"], key=lambda x: x["rig_257_norm_vel"])
 echo_blocked = bool(trace["tts_playing"] and trace["echo_cosine_sim"] >= 0.85)
 turn_ok = (trace["t5_ws_render_ms"] <= 500) and (160 <= peak_pt["t_ms"] <= 240) and echo_blocked

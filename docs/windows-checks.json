@@ -1,0 +1,30 @@
+{
+  "project": "vlam-service-labs",
+  "occurred_at": "2026-12-13",
+  "stage": "Windows regression",
+  "baseline": "ae823f1",
+  "source": [
+    "tests/test_labs.py",
+    "tools/sync_labs.py",
+    "docs/windows.md"
+  ],
+  "python": "3.12.10",
+  "tests_passed": 6,
+  "matched_chapters": 18,
+  "formats": [
+    "PDF (895 pages)",
+    "EPUB",
+    "Markdown"
+  ],
+  "chrome": "158",
+  "widths": [
+    375,
+    1440
+  ],
+  "modes": [
+    "file",
+    "http"
+  ],
+  "console_errors": 0,
+  "overflow_px": 0
+}

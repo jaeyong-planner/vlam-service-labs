@@ -1,0 +1,46 @@
+[
+  {
+    "file": "docs/windows-checks.json",
+    "field": "tests_passed",
+    "equals": 6,
+    "fields": [
+      "VLAM",
+      "tests_passed",
+      "Windows",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/windows-checks.json",
+    "field": "matched_chapters",
+    "equals": 18,
+    "fields": [
+      "VLAM",
+      "matched_chapters",
+      "Windows",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/windows-checks.json",
+    "field": "console_errors",
+    "equals": 0,
+    "fields": [
+      "VLAM",
+      "console_errors",
+      "Windows",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/windows-checks.json",
+    "field": "overflow_px",
+    "equals": 0,
+    "fields": [
+      "VLAM",
+      "overflow_px",
+      "Windows",
+      "vlam-service-labs"
+    ]
+  }
+]

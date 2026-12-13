@@ -5,14 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>VLAM 서비스 구축 — 전 18장 인터랙티브 실습·시뮬레이션 엔진</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="icon" href="data:,">
+  <style>/* Tailwind CSS v3.4.17
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-2{bottom:.5rem}.bottom-5{bottom:1.25rem}.right-2{right:.5rem}.right-5{right:1.25rem}.top-0{top:0}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.ml-1\.5{margin-left:.375rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-2{height:.5rem}.h-4{height:1rem}.h-9{height:2.25rem}.max-h-52{max-height:13rem}.max-h-\[68vh\]{max-height:68vh}.max-h-\[88vh\]{max-height:88vh}.min-h-screen{min-height:100vh}.w-2{width:.5rem}.w-4{width:1rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-7xl{max-width:80rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-all{-webkit-user-select:all;-moz-user-select:all;user-select:all}.list-inside{list-style-position:inside}.list-decimal{list-style-type:decimal}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-3\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.875rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.875rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.whitespace-pre-wrap{white-space:pre-wrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.bg-\[\#1E3A5F\]{--tw-bg-opacity:1;background-color:rgb(30 58 95/var(--tw-bg-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/50{background-color:rgba(15,23,42,.5)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/90{background-color:hsla(0,0%,100%,.9)}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-3{padding-bottom:.75rem}.pb-7{padding-bottom:1.75rem}.pr-1{padding-right:.25rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-\[\#1E3A5F\]{--tw-text-opacity:1;color:rgb(30 58 95/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59/var(--tw-text-opacity,1))}.text-emerald-900\/90{color:rgba(6,78,59,.9)}.text-red-700{--tw-text-opacity:1;color:rgb(185 28 28/var(--tw-text-opacity,1))}.text-rose-800{--tw-text-opacity:1;color:rgb(159 18 57/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.accent-\[\#1E3A5F\]{accent-color:#1e3a5f}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.hover\:border-\[\#1E3A5F\]:hover{--tw-border-opacity:1;border-color:rgb(30 58 95/var(--tw-border-opacity,1))}.hover\:border-slate-400:hover{--tw-border-opacity:1;border-color:rgb(148 163 184/var(--tw-border-opacity,1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.group:hover .group-hover\:border-\[\#1E3A5F\]{--tw-border-opacity:1;border-color:rgb(30 58 95/var(--tw-border-opacity,1))}.group:hover .group-hover\:bg-\[\#1E3A5F\]{--tw-bg-opacity:1;background-color:rgb(30 58 95/var(--tw-bg-opacity,1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:1024px){.lg\:col-span-4{grid-column:span 4/span 4}.lg\:col-span-8{grid-column:span 8/span 8}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}@media (min-width:1280px){.xl\:col-span-3{grid-column:span 3/span 3}.xl\:col-span-5{grid-column:span 5/span 5}.xl\:col-span-6{grid-column:span 6/span 6}.xl\:col-span-7{grid-column:span 7/span 7}.xl\:col-span-9{grid-column:span 9/span 9}.xl\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}}</style>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; }
     .ch-btn.active { background: #1E3A5F; color: #FFFFFF; border-color: #1E3A5F; }
     .ch-btn.active .ch-tag { background: rgba(255,255,255,0.2); color: #FDE68A; }
     .log-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    canvas { display: block; width: 100%; }
+    canvas { display: block; width: 100%; height: auto; }
+    @media (max-width: 600px) {
+      #kpiRow { grid-template-columns: 1fr; gap: 6px; }
+      #kpiRow > div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      #kpiRow > div > div:last-child { text-align: right; margin: 0; }
+      #simCanvas { display: none; }
+      #mobileBars { display: grid; gap: 12px; padding: 14px; color: white; font-size: 12px; }
+      #mobileBars strong { float: right; }
+      #mobileBars i { display: block; margin-top: 5px; height: 7px; border-radius: 4px; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
@@ -88,8 +120,9 @@
         <!-- Live Canvas & KPI Readouts -->
         <section class="xl:col-span-7 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
           <div id="kpiRow" class="grid grid-cols-3 gap-2.5"></div>
-          <div class="relative rounded-lg border border-slate-200 bg-slate-950 overflow-hidden" style="height: 255px;">
+          <div class="relative rounded-lg border border-slate-200 bg-slate-950 overflow-hidden">
             <canvas id="simCanvas" width="640" height="255"></canvas>
+            <div id="mobileBars" class="hidden"></div>
           </div>
           <div id="simInsight" class="text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-lg p-3 text-slate-700"></div>
         </section>
@@ -108,7 +141,7 @@
         <section class="xl:col-span-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div>
-              <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">동반 Google Colab 실습 코드 (Python)</span>
+              <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">교재 예시 입력으로 실행하는 Python 코드</span>
               <span class="ml-1.5 text-[11px] text-amber-700 font-medium"></span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -233,7 +266,7 @@
             log: { event_type: "cup_closed_loop_eval", closed_loop: s.closedLoop, eff_p: +effP.toFixed(3), pass_at_k: +passAtK.toFixed(3), pass_pow_k: +passPowK.toFixed(3), silent_fail_pct: +silentFail.toFixed(1) }
           };
         },
-        code: `def evaluate_closed_loop(p_single=0.88, k=5, occlusion=0.10, closed_loop=True):\n    eff_p = p_single * (1 - occlusion * (0.35 if closed_loop else 0.90))\n    pass_at_k = 1 - (1 - eff_p) ** k\n    pass_pow_k = eff_p ** k\n    return {"pass@k": round(pass_at_k, 3), "pass^k": round(pass_pow_k, 3), "gate": "PASS" if closed_loop and pass_pow_k >= 0.5 else "FAIL"}\nprint(evaluate_closed_loop())`
+        code: "\"\"\"『VLAM 서비스 구축』 제1장. 폐루프 컵 추적 & 5대 검증 간극 (`pass@k` vs `pass^k`)\"\"\"\n\nimport numpy as np\n\ndef simulate_closed_loop(p_single=0.92, k=5, occlusion=0.10, closed_loop=True, trials=2000, seed=42):\n    rng = np.random.default_rng(seed)\n    eff_p = p_single * (1 - occlusion * (0.35 if closed_loop else 0.90))\n    runs = rng.random((trials, k)) < eff_p\n    pass_pow_k = float(np.all(runs, axis=1).mean())\n    pass_at_k = float(1.0 - (1.0 - eff_p) ** k)\n    gate = 'PASS' if (closed_loop and pass_pow_k >= 0.50) else 'FAIL'\n    return {'eff_p': round(eff_p, 3), 'pass@k': round(pass_at_k, 3), 'pass^k': round(pass_pow_k, 3), 'gate': gate}\n\nprint('폐루프 검증(정상):', simulate_closed_loop(p_single=0.92, occlusion=0.10, closed_loop=True))\nprint('개방 루프(장애 주입):', simulate_closed_loop(p_single=0.75, occlusion=0.35, closed_loop=False))"
       },
       {
         ch: 2, part: 1, title: "7-DoF 좌표계 동차 변환 & 256-bin 행동 양자화 랩",
@@ -266,7 +299,7 @@
             log: { frame: "base_link", bins: s.bins, resolution_mm: +stepMm.toFixed(2), sign_aligned: s.signOk, total_error_mm: +totalErr.toFixed(2) }
           };
         },
-        code: `import numpy as np\ndef quantize_action(val_mm, lo=-250, hi=250, bins=256):\n    idx = int(np.clip((val_mm - lo) / (hi - lo) * (bins - 1), 0, bins - 1))\n    recon = lo + idx / (bins - 1) * (hi - lo)\n    return idx, round(abs(val_mm - recon), 3)\nprint(quantize_action(73.4))`
+        code: "\"\"\"『VLAM 서비스 구축』 제2장. 7-DoF 좌표계 동차 변환 & 256-bin 행동 토큰 양자화\"\"\"\n\nimport numpy as np\n\ndef quantize_7dof(action_vec, lo=-1.0, hi=1.0, bins=256):\n    arr = np.asarray(action_vec, dtype=float)\n    idx = np.clip(np.round((arr - lo) / (hi - lo) * (bins - 1)), 0, bins - 1).astype(int)\n    recon = lo + idx / (bins - 1) * (hi - lo)\n    return idx.tolist(), np.round(np.abs(arr - recon), 5).tolist()\n\ntokens, err = quantize_7dof([0.12, -0.34, 0.08, 0.01, -0.02, 0.45, 1.0])\nprint(\"256-bin 토큰:\", tokens)\nprint(\"복원 오차:\", err)"
       },
       {
         ch: 3, part: 2, title: "단순 회귀 vs Action Chunking · Flow Matching 궤적 비교",
@@ -298,7 +331,7 @@
             log: { policy: s.mode, chunk_h: s.chunkH, latency_ms: s.latencyMs, success_pct: +success.toFixed(1), jitter: +jitter.toFixed(1) }
           };
         },
-        code: `import numpy as np\ndef temporal_ensemble(chunks, k=0.01):\n    w = np.exp(-k * np.arange(len(chunks)))\n    w /= w.sum()\n    return np.sum([wi * ci for wi, ci in zip(w, chunks)], axis=0)\nprint(temporal_ensemble([np.array([0.1, 0.2]), np.array([0.12, 0.19])]))`
+        code: "\"\"\"『VLAM 서비스 구축』 제3장. 단순 회귀(평균화 실패) vs Action Chunking 시간 앙상블\"\"\"\n\nimport numpy as np\n\ndef temporal_ensemble(chunks, k=0.05):\n    w = np.exp(-k * np.arange(len(chunks)))\n    w /= w.sum()\n    return np.sum([wi * np.asarray(ci) for wi, ci in zip(w, chunks)], axis=0)\n\nleft_path, right_path = np.array([-0.5, 0.4]), np.array([0.5, 0.4])\nprint(\"단순 평균(중앙 장애물 충돌):\", (left_path + right_path) / 2)\nprint(\"Action Chunking 시간 앙상블:\", np.round(temporal_ensemble([[0.48, 0.39], [0.51, 0.41], [0.50, 0.40]]), 4))"
       },
       {
         ch: 4, part: 2, title: "시연 데이터 6계층 정제 & 이기종 혼합 비율 계산기",
@@ -331,7 +364,7 @@
             log: { format: "LeRobotDataset_v3", real_ratio: s.realRatio, clean_rate: s.cleanRate, manifest_ok: s.manifest, gen_score: +clamped.toFixed(1) }
           };
         },
-        code: `def audit_dataset_manifest(episodes, min_hz=20):\n    valid = [e for e in episodes if e["hz"] >= min_hz and not e["nan_frames"]]\n    return {"kept": len(valid), "dropped": len(episodes) - len(valid)}\nprint(audit_dataset_manifest([{"hz": 30, "nan_frames": 0}, {"hz": 10, "nan_frames": 3}]))`
+        code: "\"\"\"『VLAM 서비스 구축』 제4장. 시연 데이터 매니페스트 정제 및 6계층 단위 검증\"\"\"\n\nepisodes = [\n    {\"ep_id\": \"ep_001\", \"hz\": 30, \"frames\": 450, \"nan_frames\": 0, \"frame_ref\": \"base_link\"},\n    {\"ep_id\": \"ep_002\", \"hz\": 10, \"frames\": 120, \"nan_frames\": 4, \"frame_ref\": \"camera_opt\"},\n    {\"ep_id\": \"ep_003\", \"hz\": 30, \"frames\": 510, \"nan_frames\": 0, \"frame_ref\": \"base_link\"},\n]\nclean = [e for e in episodes if e[\"hz\"] >= 20 and e[\"nan_frames\"] == 0 and e[\"frame_ref\"] == \"base_link\"]\nprint(f\"정제 통과: {len(clean)}/{len(episodes)} 에피소드, 총 프레임={sum(e['frames'] for e in clean)}\")"
       },
       {
         ch: 5, part: 2, title: "GUI 에이전트 vs 고속 세계모델(WAM) 안전 필터 시뮬레이터",
@@ -363,7 +396,7 @@
             log: { wam_enabled: s.wamFilter, rollout_ms: s.rolloutMs, ui_drift_pct: s.uiDrift, hazard_block_pct: +hazardBlock.toFixed(1) }
           };
         },
-        code: `def wam_safety_gate(pred_contact_force_n, limit_n=12.0):\n    return {"allow": pred_contact_force_n <= limit_n, "margin_n": round(limit_n - pred_contact_force_n, 2)}\nprint(wam_safety_gate(8.4), wam_safety_gate(19.2))`
+        code: "\"\"\"『VLAM 서비스 구축』 제5장. GUI 상태 검증과 고속 세계모델(WAM) 안전 필터\"\"\"\n\ndef wam_safety_filter(predicted_force_n, workspace_ok=True, max_force_n=12.0):\n    allow = workspace_ok and predicted_force_n <= max_force_n\n    return {\"allow\": allow, \"reason\": \"OK\" if allow else \"CONTACT_FORCE_OR_BOUNDS_EXCEEDED\"}\n\nprint(\"정상 파지:\", wam_safety_filter(6.8, True))\nprint(\"충돌 위험:\", wam_safety_filter(18.5, True))"
       },
       {
         ch: 6, part: 2, title: "분포 교란 · 언어 순응(Grounding Gap) 검증 게이트",
@@ -395,7 +428,7 @@
             log: { benchmark: "LIBERO-Pro2.0-style", lab_acc: s.baseAcc, field_acc: +fieldAcc.toFixed(1), grounding_gap_pp: +groundingGap.toFixed(1) }
           };
         },
-        code: `def grounding_gap(normal_acc, counterfactual_acc):\n    gap = round(normal_acc - counterfactual_acc, 2)\n    return {"grounding_gap_pp": gap, "status": "PASS" if gap <= 15.0 else "FAIL"}\nprint(grounding_gap(91.0, 85.0))`
+        code: "\"\"\"『VLAM 서비스 구축』 제6장. 분포 교란 및 언어 순응(Grounding Gap) 채점 게이트\"\"\"\n\ndef evaluate_grounding(lab_acc=91.0, shifted_acc=72.0, counterfactual_acc=82.0):\n    drop = round(lab_acc - shifted_acc, 1)\n    gap = round(lab_acc - counterfactual_acc, 1)\n    return {\"shift_drop_pp\": drop, \"grounding_gap_pp\": gap, \"gate\": \"PASS\" if gap <= 15.0 and shifted_acc >= 65.0 else \"FAIL\"}\n\nprint(evaluate_grounding())"
       },
       {
         ch: 7, part: 3, title: "상용 API vs 공개 VLA 12개월 TCO & 지연 시뮬레이터",
@@ -429,7 +462,7 @@
             log: { stack: s.stack, daily_k_calls: s.dailyCalls, monthly_krw_10k: Math.round(activeCost), p95_ms: p95 }
           };
         },
-        code: `def monthly_tco_10k_krw(daily_k_calls, api_unit=0.35, local_fixed=250, hybrid_api_ratio=0.2):\n    api_only = daily_k_calls * 30 * api_unit\n    hybrid = local_fixed * 0.7 + api_only * hybrid_api_ratio\n    return {"api_only": round(api_only), "hybrid": round(hybrid)}\nprint(monthly_tco_10k_krw(60))`
+        code: "\"\"\"『VLAM 서비스 구축』 제7장. 상용 API vs 공개 VLA 12개월 TCO 비교 계산기\"\"\"\n\ndef compare_tco_12m(daily_k_calls=60, api_unit_10k=0.35, local_monthly_10k=250):\n    api_12m = daily_k_calls * 30 * 12 * api_unit_10k\n    hybrid_12m = (local_monthly_10k * 0.7 + daily_k_calls * 30 * api_unit_10k * 0.2) * 12\n    return {\"api_12m_10k_krw\": round(api_12m), \"hybrid_12m_10k_krw\": round(hybrid_12m), \"saving_pct\": round((1 - hybrid_12m/api_12m)*100, 1)}\n\nprint(compare_tco_12m())"
       },
       {
         ch: 8, part: 3, title: "글로벌 5개국 모듈 조합 & 공급망 인터페이스 검증기",
@@ -460,7 +493,7 @@
             log: { coord_adapter: s.coordStd, ft_hz: s.ftLoopHz, ko_contrast: s.koContrast, integration_score: Math.round(score) }
           };
         },
-        code: `def verify_global_adapter(coord_aligned=True, ft_hz=40, ko_contrast=True):\n    issues = []\n    if not coord_aligned: issues.append("COORD_SIGN_MISMATCH")\n    if ft_hz < 40: issues.append("LOW_FT_LOOP_HZ")\n    if not ko_contrast: issues.append("KO_NEGATION_GAP")\n    return {"ok": len(issues) == 0, "issues": issues}\nprint(verify_global_adapter())`
+        code: "\"\"\"『VLAM 서비스 구축』 제8장. 5개국 공개 자산 모듈 통합 및 인터페이스 계약 검증\"\"\"\n\ndef check_global_pipeline(coord_std=\"RHS_METER\", ft_hz=40, ko_negation_acc=91.0):\n    checks = {\"coord\": coord_std == \"RHS_METER\", \"ft_hz\": ft_hz >= 40, \"ko_negation\": ko_negation_acc >= 85.0}\n    return {\"all_pass\": all(checks.values()), \"checks\": checks}\n\nprint(check_global_pipeline())"
       },
       {
         ch: 9, part: 4, title: "시점 정합(Point-in-Time) 피처 조인 & 미래 누수 탐지 랩",
@@ -492,7 +525,7 @@
             log: { pit_enforced: s.pitJoin, ingest_delay_s: s.ingestDelay, future_leakage_count: leaks, occlusion_preserved: s.occlFlag }
           };
         },
-        code: `def pit_filter(events, as_of):\n    return [e for e in events if e["available_at"] <= as_of]\nprint(pit_filter([{"id": 1, "event_time": 10, "available_at": 16}], as_of=12))`
+        code: "\"\"\"『VLAM 서비스 구축』 제9장. 시점 정합(Point-in-Time) 피처 조인 & 미래 누수 0건 검증\"\"\"\n\nevents = [\n    {\"id\": \"e1\", \"event_time\": 100, \"available_at\": 104, \"val\": \"mug_grasped\"},\n    {\"id\": \"e2\", \"event_time\": 105, \"available_at\": 115, \"val\": \"placed_lower\"},\n]\nas_of = 108\npit_rows = [e for e in events if e[\"available_at\"] <= as_of]\nnaive_rows = [e for e in events if e[\"event_time\"] <= as_of]\nprint(\"PIT 조인(누수 0건):\", [r[\"id\"] for r in pit_rows], \"| 단순 조인(누수 발생):\", [r[\"id\"] for r in naive_rows])"
       },
       {
         ch: 10, part: 4, title: "MCP 권한 게이트 & RFC 9110 Idempotency-Key 멱등성 랩",
@@ -525,7 +558,7 @@
             log: { idempotency_key: s.idemKey, client_retries: s.retries, actual_executions: actualExec, auth_mode: s.authMode }
           };
         },
-        code: `SEEN = {}\ndef mcp_execute(idem_key, fn):\n    if idem_key in SEEN: return {"status": "REPLAYED", "receipt": SEEN[idem_key]}\n    SEEN[idem_key] = fn()\n    return {"status": "EXECUTED", "receipt": SEEN[idem_key]}\nprint(mcp_execute("req-01", lambda: "OK"), mcp_execute("req-01", lambda: "OK"))`
+        code: "\"\"\"『VLAM 서비스 구축』 제10장. MCP RFC 9110 Idempotency-Key 멱등성 실행 게이트\"\"\"\n\nreceipt_store = {}\nexec_count = 0\n\ndef call_mcp_tool(idem_key, payload):\n    global exec_count\n    if idem_key in receipt_store:\n        return {\"status\": \"IDEMPOTENT_REPLAY\", \"receipt\": receipt_store[idem_key]}\n    exec_count += 1\n    receipt_store[idem_key] = {\"order_id\": f\"ORD-{exec_count:03d}\", \"payload\": payload}\n    return {\"status\": \"EXECUTED\", \"receipt\": receipt_store[idem_key]}\n\nfor _ in range(3):\n    print(call_mcp_tool(\"req-2026-001\", {\"item\": \"blue_mug_repack\"}))\nprint(\"실제 실행 횟수:\", exec_count)"
       },
       {
         ch: 11, part: 4, title: "다인 공유 공간 메모리 충돌 해소 & W3C DPV 동의 철회",
@@ -557,7 +590,7 @@
             log: { source_tagged: s.sourceTag, guest_present: s.guestPresent, dpv_isolated: s.dpvRevoke, leak_count: privacyLeak }
           };
         },
-        code: `def resolve_preference(explicit_rule, implicit_guess, guest_present):\n    if guest_present: return {"action": "ASK_USER", "reason": "GUEST_PRIVACY_GUARD"}\n    return {"action": explicit_rule or implicit_guess, "source": "explicit" if explicit_rule else "implicit"}\nprint(resolve_preference("lower_shelf", "upper_shelf", False))`
+        code: "\"\"\"『VLAM 서비스 구축』 제11장. 다인 공유 공간 선호 충돌 해소 & W3C DPV 동의 격리\"\"\"\n\ndef resolve_shared_space(user_explicit, implicit_pref, guest_present=False, consent_active=True):\n    if guest_present or not consent_active:\n        return {\"decision\": \"ASK_EACH_TIME\", \"memory_write\": False}\n    return {\"decision\": user_explicit or implicit_pref, \"source\": \"explicit\" if user_explicit else \"implicit\", \"memory_write\": True}\n\nprint(\"가족 단독:\", resolve_shared_space(\"lower_shelf\", \"upper_shelf\", guest_present=False))\nprint(\"게스트 동석:\", resolve_shared_space(\"lower_shelf\", \"upper_shelf\", guest_present=True))"
       },
       {
         ch: 12, part: 5, title: "TASK.md 완료 계약 & Liar Atlas Lie Gap = 0.00 게이트",
@@ -589,7 +622,7 @@
             log: { checked: s.checked, evidenced: ev, lie_gap: +lieGap.toFixed(3), promote: ok }
           };
         },
-        code: `def evaluate_lie_gap(checked_ids, verified_ids):\n    unverified = set(checked_ids) - set(verified_ids)\n    gap = len(unverified) / max(1, len(checked_ids))\n    return {"lie_gap": round(gap, 3), "gate": "GO" if gap == 0 else "NO-GO"}\nprint(evaluate_lie_gap(["SG1", "SG2", "SG3"], ["SG1", "SG2", "SG3"]))`
+        code: "\"\"\"『VLAM 서비스 구축』 제12장. TASK.md 완료 계약 파서 & Liar Atlas Lie Gap = 0.00 게이트\"\"\"\n\ndef evaluate_stage_gate(checked_tasks, verified_reports):\n    missing = sorted(set(checked_tasks) - set(verified_reports))\n    lie_gap = len(missing) / max(1, len(checked_tasks))\n    return {\"lie_gap\": round(lie_gap, 3), \"missing\": missing, \"promote\": lie_gap == 0.0}\n\nprint(evaluate_stage_gate([\"SG3-01\", \"SG3-02\", \"SG3-03\"], [\"SG3-01\", \"SG3-02\", \"SG3-03\"]))"
       },
       {
         ch: 13, part: 5, title: "공개 VLA 양자화(FP16→Q4) 정밀도-지연 & Lock 무결성 랩",
@@ -620,39 +653,41 @@
             log: { quant: s.quant, vram_gb: vram, latency_ms: lat, acc_pct: acc, sha256_verified: s.shaLock }
           };
         },
-        code: `import hashlib\ndef verify_weight_sha256(data_bytes, expected_hex):\n    actual = hashlib.sha256(data_bytes).hexdigest()\n    return {"match": actual == expected_hex, "sha256": actual[:16]}\nprint(verify_weight_sha256(b"vla-q4-weights", hashlib.sha256(b"vla-q4-weights").hexdigest()))`
+        code: "\"\"\"『VLAM 서비스 구축』 제13장. 공개 VLA 가중치 SHA-256 Lock 무결성 및 양자화 프로파일링\"\"\"\n\nimport hashlib, json\n\nSAMPLE = '{\\n  \"model_id\": \"openvla-7b-oft-q4_k_m\",\\n  \"stats_json\": {\\n    \"action_dim\": 7,\\n    \"frame\": \"base_link\",\\n    \"q01\": [\\n      -0.25,\\n      -0.25,\\n      -0.2,\\n      -0.5,\\n      -0.5,\\n      -0.8,\\n      0.0\\n    ],\\n    \"q99\": [\\n      0.25,\\n      0.25,\\n      0.3,\\n      0.5,\\n      0.5,\\n      0.8,\\n      1.0\\n    ]\\n  },\\n  \"stats_sha256\": \"2fa8d839c45d44a04643e8a02eaaae37fa32a582711a3ff6f8b1f2fe23f4417a\",\\n  \"fp16_actions\": [\\n    0.124,\\n    -0.082,\\n    0.195,\\n    0.012,\\n    -0.034,\\n    0.21,\\n    1.0\\n  ],\\n  \"q4_actions\": [\\n    0.121,\\n    -0.08,\\n    0.192,\\n    0.014,\\n    -0.032,\\n    0.207,\\n    1.0\\n  ],\\n  \"vram_gb\": 4.85,\\n  \"p95_infer_ms\": 78.4\\n}'\n\nbundle = json.loads(SAMPLE)\ncalc_sha = hashlib.sha256(json.dumps(bundle[\"stats_json\"], sort_keys=True).encode(\"utf-8\")).hexdigest()\nmax_q_err = max(abs(a - b) for a, b in zip(bundle[\"fp16_actions\"], bundle[\"q4_actions\"]))\ngate_ok = (calc_sha == bundle[\"stats_sha256\"]) and (bundle[\"vram_gb\"] <= 5.5) and (max_q_err <= 0.01)\nprint(f\"[CH13 픽스처 검증] 모델={bundle['model_id']} | SHA-256 일치={calc_sha == bundle['stats_sha256']} | 최대 양자화 편차={max_q_err:.4f} | VRAM={bundle['vram_gb']}GB -> {'PASS' if gate_ok else 'FAIL'}\")"
       },
       {
         ch: 14, part: 5, title: "스마트글래스 BEGIN IMMEDIATE 동시성 게이트 & 망 단절 복구",
         desc: "지하 설비 정비 중 LAN 음영구역 단절과 동시 중복 승인 요청을 SQLite 원자적 트랜잭션으로 방어합니다.",
         controls: [
           { id: "beginImm", type: "toggle", label: "SQLite BEGIN IMMEDIATE 원자적 소비", val: true },
-          { id: "offlineSec", type: "range", label: "LAN 음영 단절 시간 (초)", min: 0, max: 120, step: 10, val: 45 },
+          { id: "offlineSec", type: "range", label: "LAN 음영 단절 시간 (초)", min: 0, max: 120, step: 5, val: 45 },
           { id: "tokenTtl", type: "range", label: "승인 토큰 TTL (초)", min: 15, max: 120, step: 15, val: 60 }
         ],
-        fault: { beginImm: false, offlineSec: 90, tokenTtl: 30 },
+        fault: { beginImm: false, offlineSec: 45, tokenTtl: 60 },
         evalFn: (s) => {
-          const raceDup = s.beginImm ? 0 : 1;
-          const expiredBlocked = s.offlineSec > s.tokenTtl ? "403 만료 차단(안전)" : "유효 실행";
+          const expired = s.offlineSec >= s.tokenTtl;
+          // 장애 주입은 두 요청이 모두 미소비 상태를 읽고 별도로 승인하는 경우를 가정한다.
+          const approvals = expired ? 0 : (s.beginImm ? 1 : 2);
+          const raceDup = Math.max(0, approvals - 1);
           const ok = raceDup === 0;
           return {
-            verdict: ok ? "PASS · 원자적 소비·단절 복원 정상" : "FAIL · 동시 승인 Race Condition",
+            verdict: ok ? (expired ? "PASS · 만료 토큰 차단" : "PASS · 원자적 소비·단절 복원 정상") : "FAIL · 동시 승인 Race Condition",
             ok,
             kpis: [
               { label: "중복 소비 사고", val: raceDup + " 건" },
-              { label: "재연결 토큰 판정", val: s.offlineSec > s.tokenTtl ? "HTTP 403" : "HTTP 200" },
+              { label: "재연결 토큰 판정", val: expired ? "HTTP 403" : "HTTP 200" },
               { label: "오프라인 큐 상태", val: "읽기 전용 유지" }
             ],
             bars: [
               { name: "동시성 안전도", v: s.beginImm ? 100 : 15, c: s.beginImm ? "#10B981" : "#EF4444" },
-              { name: "토큰 유효 여유", v: Math.max(10, Math.min(100, (s.tokenTtl - s.offlineSec + 60))), c: "#38BDF8" },
+              { name: "토큰 유효 여유", v: Math.max(0, Math.round(100 * (s.tokenTtl - s.offlineSec) / s.tokenTtl)), c: "#38BDF8" },
               { name: "복구 무결성", v: ok ? 98 : 30, c: "#F59E0B" }
             ],
-            insight: `단절 ${s.offlineSec}초 후 재연결 시 ${expiredBlocked} 처리됩니다. ${s.beginImm ? "BEGIN IMMEDIATE 잠금으로 2개 동시 요청 중 1건만 승인 소비됩니다." : "잠금 부재로 동일 토큰이 2회 소비되는 경쟁 상태가 발생했습니다!"}`,
-            log: { begin_immediate: s.beginImm, offline_s: s.offlineSec, token_ttl_s: s.tokenTtl, race_dup: raceDup }
+            insight: `재연결 ${s.offlineSec}초 · 동시 요청 2건 중 ${approvals}건 승인. ${expired ? "유효 시간에 도달해 두 요청을 모두 거절했습니다." : s.beginImm ? "트랜잭션과 조건부 갱신으로 재사용을 차단했습니다." : "조회와 갱신을 분리한 장애 예시에서 같은 토큰이 두 번 소비됐습니다."}`,
+            log: { begin_immediate: s.beginImm, offline_s: s.offlineSec, token_ttl_s: s.tokenTtl, approved: approvals, expired, race_dup: raceDup }
           };
         },
-        code: `import sqlite3\ndef consume_token_atomic(conn, tok):\n    conn.execute("BEGIN IMMEDIATE")\n    cur = conn.execute("UPDATE approvals SET used=1 WHERE token=? AND used=0", (tok,))\n    conn.commit()\n    return cur.rowcount == 1  # 정확히 1회만 True`
+        code: "\"\"\"『VLAM 서비스 구축』 제14장. 시점 정합, 동시 승인과 오프라인 복구.\"\"\"\n\nimport json\nimport sqlite3\nfrom concurrent.futures import ThreadPoolExecutor\nfrom contextlib import closing\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom threading import Barrier\n\n\nSAMPLE = '{\"event_id\": \"ev_01\", \"actor\": \"user_a\", \"cue\": \"tea_recipe_open\", \"event_time\": 100.0, \"available_at\": 100.2, \"token_id\": \"tok_cup_01\"}\\n{\"event_id\": \"ev_02\", \"actor\": \"user_a\", \"cue\": \"reach_blue_mug\", \"event_time\": 101.5, \"available_at\": 101.8, \"token_id\": \"tok_cup_01\"}\\n{\"event_id\": \"ev_03_delayed\", \"actor\": \"user_a\", \"cue\": \"cancel_order\", \"event_time\": 101.2, \"available_at\": 106.5, \"token_id\": \"tok_cup_01\"}\\n'\n\n\ndef consume_once(db, token, now, ready=None):\n    \"\"\"독립된 연결에서 유효한 승인을 한 번만 소비한다.\"\"\"\n    with closing(sqlite3.connect(db, isolation_level=None, timeout=5)) as conn:\n        if ready is not None:\n            ready.wait(timeout=5)\n        conn.execute(\"BEGIN IMMEDIATE\")\n        with conn:\n            changed = conn.execute(\n                \"UPDATE approvals SET consumed=1 \"\n                \"WHERE token_id=? AND consumed=0 AND expires_at>?\",\n                (token, now),\n            ).rowcount\n        return changed == 1\n\n\ndef run_lab(offline_sec=45, token_ttl=60):\n    if offline_sec < 0 or token_ttl <= 0:\n        raise ValueError(\"단절 시간은 0 이상, 토큰 유효 시간은 양수여야 합니다.\")\n    events = [json.loads(line) for line in SAMPLE.splitlines() if line.strip()]\n    with TemporaryDirectory() as tmpd:\n        db = Path(tmpd) / \"smartglasses.db\"\n        # Windows에서는 임시 폴더를 정리하기 전에 모든 연결을 닫아야 한다.\n        with closing(sqlite3.connect(db, isolation_level=None)) as conn:\n            mode = conn.execute(\"PRAGMA journal_mode=WAL\").fetchone()[0]\n            if mode != \"wal\":\n                raise RuntimeError(\"SQLite WAL 모드를 활성화할 수 없습니다.\")\n            conn.execute(\"CREATE TABLE events (event_id TEXT PRIMARY KEY, cue TEXT, \"\n                         \"event_time REAL, available_at REAL)\")\n            conn.executemany(\n                \"INSERT INTO events VALUES (:event_id, :cue, :event_time, :available_at)\", events\n            )\n            rows = conn.execute(\n                \"SELECT event_id FROM events WHERE event_time<=? AND available_at<=? \"\n                \"ORDER BY event_time, event_id\", (102.0, 102.0)\n            ).fetchall()\n            conn.execute(\"CREATE TABLE approvals (token_id TEXT PRIMARY KEY, \"\n                         \"consumed INTEGER DEFAULT 0, expires_at REAL NOT NULL)\")\n            # 승인 발급 시각을 0초로 두고 재연결까지 흐른 시간을 비교한다.\n            conn.execute(\"INSERT INTO approvals VALUES (?, 0, ?)\", (\"tok_cup_01\", token_ttl))\n\n        ready = Barrier(2)\n        with ThreadPoolExecutor(max_workers=2) as workers:\n            requests = [workers.submit(consume_once, db, \"tok_cup_01\", offline_sec, ready)\n                        for _ in range(2)]\n            successes = sum(r.result() for r in requests)\n        replay = consume_once(db, \"tok_cup_01\", offline_sec)\n        return [row[0] for row in rows], successes, replay\n\n\nif __name__ == \"__main__\":\n    for seconds in (45, 60, 90):\n        pit, count, replay = run_lab(seconds)\n        ok = pit == [\"ev_01\", \"ev_02\"] and count == int(seconds < 60) and not replay\n        print(f\"[CH14 SQLite WAL] PIT 정합 이벤트={pit} | 재연결={seconds}초 / TTL=60초 | \"\n              f\"동시 2건 중 승인={count} | 중복 소비 차단={not replay} | \"\n              f\"{'만료 차단' if seconds >= 60 else '유효'} -> {'PASS' if ok else 'FAIL'}\")\n        if not ok:\n            raise RuntimeError(\"시점 정합 또는 승인 검증에 실패했습니다.\")"
       },
       {
         ch: 15, part: 5, title: "500ms 선제 추론 · 257채널 0.2초 어택 타이밍 & EchoGuard 랩",
@@ -684,40 +719,46 @@
             log: { preemptive: s.preempt, e2e_ms: e2eMs, attack_ms: s.attackMs, echo_guard: s.echoGuard, channels: 257 }
           };
         },
-        code: `def verify_attack_signature(peak_ms, lo=150, hi=250):\n    return {"peak_ms": peak_ms, "pass": lo <= peak_ms <= hi}\nprint(verify_attack_signature(200), verify_attack_signature(410))`
+        code: "\"\"\"『VLAM 서비스 구축』 제15장. 500ms 선제 추론 & 257채널 0.2초 어택 타이밍 검증\"\"\"\n\nimport json\n\nSAMPLE = '{\\n  \"turn_id\": \"turn_070_sip_01\",\\n  \"preemptive_hit\": true,\\n  \"t1_vad_end_ms\": 0,\\n  \"t5_ws_render_ms\": 375,\\n  \"echo_cosine_sim\": 0.94,\\n  \"tts_playing\": true,\\n  \"rig_trace\": [\\n    {\\n      \"t_ms\": 0,\\n      \"rig_257_norm_vel\": 0.0001\\n    },\\n    {\\n      \"t_ms\": 20,\\n      \"rig_257_norm_vel\": 0.0003\\n    },\\n    {\\n      \"t_ms\": 40,\\n      \"rig_257_norm_vel\": 0.0018\\n    },\\n    {\\n      \"t_ms\": 60,\\n      \"rig_257_norm_vel\": 0.0079\\n    },\\n    {\\n      \"t_ms\": 80,\\n      \"rig_257_norm_vel\": 0.0286\\n    },\\n    {\\n      \"t_ms\": 100,\\n      \"rig_257_norm_vel\": 0.0847\\n    },\\n    {\\n      \"t_ms\": 120,\\n      \"rig_257_norm_vel\": 0.2059\\n    },\\n    {\\n      \"t_ms\": 140,\\n      \"rig_257_norm_vel\": 0.4111\\n    },\\n    {\\n      \"t_ms\": 160,\\n      \"rig_257_norm_vel\": 0.6736\\n    },\\n    {\\n      \"t_ms\": 180,\\n      \"rig_257_norm_vel\": 0.906\\n    },\\n    {\\n      \"t_ms\": 200,\\n      \"rig_257_norm_vel\": 1.0\\n    },\\n    {\\n      \"t_ms\": 220,\\n      \"rig_257_norm_vel\": 0.906\\n    },\\n    {\\n      \"t_ms\": 240,\\n      \"rig_257_norm_vel\": 0.6736\\n    },\\n    {\\n      \"t_ms\": 260,\\n      \"rig_257_norm_vel\": 0.4111\\n    },\\n    {\\n      \"t_ms\": 280,\\n      \"rig_257_norm_vel\": 0.2059\\n    },\\n    {\\n      \"t_ms\": 300,\\n      \"rig_257_norm_vel\": 0.0847\\n    },\\n    {\\n      \"t_ms\": 320,\\n      \"rig_257_norm_vel\": 0.0286\\n    },\\n    {\\n      \"t_ms\": 340,\\n      \"rig_257_norm_vel\": 0.0079\\n    },\\n    {\\n      \"t_ms\": 360,\\n      \"rig_257_norm_vel\": 0.0018\\n    },\\n    {\\n      \"t_ms\": 380,\\n      \"rig_257_norm_vel\": 0.0003\\n    },\\n    {\\n      \"t_ms\": 400,\\n      \"rig_257_norm_vel\": 0.0001\\n    }\\n  ]\\n}'\n\ntrace = json.loads(SAMPLE)\npeak_pt = max(trace[\"rig_trace\"], key=lambda x: x[\"rig_257_norm_vel\"])\necho_blocked = bool(trace[\"tts_playing\"] and trace[\"echo_cosine_sim\"] >= 0.85)\nturn_ok = (trace[\"t5_ws_render_ms\"] <= 500) and (160 <= peak_pt[\"t_ms\"] <= 240) and echo_blocked\nprint(f\"[CH15 픽스처 검증] 종단 응답={trace['t5_ws_render_ms']}ms (<=500ms) | 257채널 어택 피크={peak_pt['t_ms']}ms | 자가음성 에코 차단={echo_blocked} -> {'PASS' if turn_ok else 'FAIL'}\")"
       },
       {
         ch: 16, part: 5, title: "6GB 로컬 온프레미스 VRAM · 전력(Wh) · 열 스로틀링 계산기",
         desc: "RTX 4050 Laptop 6GB 기준으로 모델 가중치·KV 캐시·장기기억 분리와 8시간 연속 구동 전력(Wh)을 산출합니다.",
         controls: [
-          { id: "modelGb", type: "range", label: "양자화 모델 가중치 (GB)", min: 2.0, max: 5.5, step: 0.2, val: 3.6 },
-          { id: "kvGb", type: "range", label: "KV 캐시 예약 (GB)", min: 0.4, max: 2.4, step: 0.2, val: 1.2 },
+          { id: "modelGb", type: "range", label: "양자화 모델 가중치 (GiB)", min: 2.0, max: 5.5, step: 0.1, val: 3.4 },
+          { id: "kvGb", type: "range", label: "KV 캐시 예약 (GiB)", min: 0.4, max: 2.4, step: 0.05, val: 0.55 },
+          { id: "peakC", type: "range", label: "GPU 최고 온도 (°C)", min: 40, max: 100, step: 1, val: 75 },
           { id: "diskKms", type: "toggle", label: "장기기억 디스크(SQLite) 분리", val: true }
         ],
-        fault: { modelGb: 5.0, kvGb: 1.8, diskKms: false },
+        fault: { modelGb: 5.0, kvGb: 1.8, peakC: 87, diskKms: false },
         evalFn: (s) => {
           const kmsVram = s.diskKms ? 0.1 : 1.1;
-          const totalVram = s.modelGb + s.kvGb + kmsVram + 0.4;
+          // 비전 0.65 GiB, 런타임 0.65 GiB(디스크 분리 시 기억 예산 0.1 포함).
+          const totalVram = s.modelGb + s.kvGb + kmsVram + 1.2;
+          const peakMiB = totalVram * 1024;
           const powerW = 18 + totalVram * 3.1;
-          const ok = totalVram <= 5.8;
+          const energyWh = powerW * 8;
+          const ok = peakMiB <= 5406 && s.peakC < 85;
           return {
-            verdict: ok ? "PASS · 6GB VRAM 안전 마진" : "FAIL · VRAM OOM / 스로틀링",
+            verdict: ok ? "PASS · 메모리와 온도 기준 충족" : "FAIL · 메모리 또는 온도 경보",
             ok,
             kpis: [
-              { label: "총 VRAM 점유", val: totalVram.toFixed(2) + " / 6.0 GB" },
-              { label: "예상 소비 전력", val: powerW.toFixed(1) + " W" },
-              { label: "열 스로틀링 위험", val: totalVram > 5.8 ? "높음" : "안정" }
+              { label: "최대 VRAM", val: peakMiB.toFixed(1) + " MiB" },
+              { label: "예상 소비 전력", val: powerW.toFixed(2) + " W" },
+              { label: "8시간 예상 전력량", val: energyWh.toFixed(1) + " Wh" }
             ],
             bars: [
-              { name: "VRAM 여유율", v: Math.max(0, Math.min(100, (6.0 - totalVram) / 6.0 * 100 + 30)), c: ok ? "#10B981" : "#EF4444" },
-              { name: "전력 효율성", v: Math.max(10, 100 - powerW * 1.4), c: "#38BDF8" },
-              { name: "기억 분리 점수", v: s.diskKms ? 100 : 25, c: "#F59E0B" }
+              { name: "VRAM 점유율", v: totalVram / 6 * 100, c: peakMiB <= 5406 ? "#10B981" : "#EF4444" },
+              { name: "열 경보 기준 대비", v: s.peakC / 85 * 100, c: s.peakC < 85 ? "#38BDF8" : "#EF4444" },
+              { name: "VRAM 여유율", v: (6 - totalVram) / 6 * 100, c: "#F59E0B" }
             ],
-            insight: `총 VRAM 점유는 ${totalVram.toFixed(2)}GB(소비전력 약 ${powerW.toFixed(1)}W)입니다. ${ok ? "6GB 상한 내 안전 마진을 확보해 장시간 안정 구동이 가능합니다." : "6GB VRAM을 초과해 스왑 지연 또는 OOM 크래시가 발생합니다!"}`,
-            log: { vram_gb: +totalVram.toFixed(2), limit_gb: 6.0, power_w: +powerW.toFixed(1), disk_kms_split: s.diskKms }
+            insight: "최대 VRAM " + peakMiB.toFixed(1) + " MiB(5,406 MiB 초과 시 경보), 최고 온도 " +
+              s.peakC + "°C(85°C 이상 경보). 전력량은 같은 부하로 8시간 구동할 때의 추정치입니다.",
+            log: { vram_mib: +peakMiB.toFixed(1), limit_mib: 5406, peak_c: s.peakC,
+                   power_w: +powerW.toFixed(2), energy_8h_wh: +energyWh.toFixed(1), disk_kms_split: s.diskKms }
           };
         },
-        code: `def check_6gb_budget(model_gb=3.6, kv_gb=1.2, overhead_gb=0.5):\n    total = round(model_gb + kv_gb + overhead_gb, 2)\n    return {"total_gb": total, "margin_gb": round(6.0 - total, 2), "ok": total <= 5.8}\nprint(check_6gb_budget())`
+        code: "\"\"\"『VLAM 서비스 구축』 제16장. 6GB 로컬 온프레미스 VRAM 예산 및 30분 전력(Wh) 계측\"\"\"\n\nimport json\n\nSAMPLE = '{\"minute\": 0, \"vram_weights_gb\": 3.4, \"vram_vision_gb\": 0.65, \"vram_kv_gb\": 0.55, \"vram_runtime_gb\": 0.65, \"power_active_w\": 32.5, \"power_idle_w\": 8.2, \"temp_c\": 64.0, \"completed_tasks_5m\": 0}\\n{\"minute\": 5, \"vram_weights_gb\": 3.4, \"vram_vision_gb\": 0.65, \"vram_kv_gb\": 0.55, \"vram_runtime_gb\": 0.65, \"power_active_w\": 32.9, \"power_idle_w\": 8.2, \"temp_c\": 65.8, \"completed_tasks_5m\": 150}\\n{\"minute\": 10, \"vram_weights_gb\": 3.4, \"vram_vision_gb\": 0.65, \"vram_kv_gb\": 0.55, \"vram_runtime_gb\": 0.65, \"power_active_w\": 33.3, \"power_idle_w\": 8.2, \"temp_c\": 67.5, \"completed_tasks_5m\": 150}\\n{\"minute\": 15, \"vram_weights_gb\": 3.4, \"vram_vision_gb\": 0.65, \"vram_kv_gb\": 0.55, \"vram_runtime_gb\": 0.65, \"power_active_w\": 33.7, \"power_idle_w\": 8.2, \"temp_c\": 69.2, \"completed_tasks_5m\": 150}\\n{\"minute\": 20, \"vram_weights_gb\": 3.4, \"vram_vision_gb\": 0.65, \"vram_kv_gb\": 0.55, \"vram_runtime_gb\": 0.65, \"power_active_w\": 34.1, \"power_idle_w\": 8.2, \"temp_c\": 71.0, \"completed_tasks_5m\": 150}\\n{\"minute\": 25, \"vram_weights_gb\": 3.4, \"vram_vision_gb\": 0.65, \"vram_kv_gb\": 0.55, \"vram_runtime_gb\": 0.65, \"power_active_w\": 34.5, \"power_idle_w\": 8.2, \"temp_c\": 72.8, \"completed_tasks_5m\": 150}\\n{\"minute\": 30, \"vram_weights_gb\": 3.4, \"vram_vision_gb\": 0.65, \"vram_kv_gb\": 0.55, \"vram_runtime_gb\": 0.65, \"power_active_w\": 34.9, \"power_idle_w\": 8.2, \"temp_c\": 74.5, \"completed_tasks_5m\": 150}\\n'\n\ndef within_limits(peak_mib, peak_c, tasks_per_wh):\n    \"\"\"교재의 배터리 모드 예제. 최종 표시값으로 반올림하기 전에 판정한다.\"\"\"\n    return peak_mib <= 5406 and peak_c < 85 and tasks_per_wh >= 35\n\n\nif __name__ == \"__main__\":\n    rows = [json.loads(line) for line in SAMPLE.splitlines() if line.strip()]\n    # 샘플의 *_gb 필드는 6 GiB GPU의 이진 단위 용량으로 해석한다.\n    peak_vram = max(r[\"vram_weights_gb\"] + r[\"vram_vision_gb\"] +\n                    r[\"vram_kv_gb\"] + r[\"vram_runtime_gb\"] for r in rows)\n    peak_temp = max(r[\"temp_c\"] for r in rows)\n    # 시작 시점은 작업 구간에 포함하지 않고 전력은 시간에 따라 사다리꼴 적분한다.\n    total_tasks = sum(r[\"completed_tasks_5m\"] for r in rows[1:])\n    energy_wh = sum((a[\"power_active_w\"] + b[\"power_active_w\"]) / 2 *\n                    (b[\"minute\"] - a[\"minute\"]) / 60 for a, b in zip(rows, rows[1:]))\n    avg_w = energy_wh * 60 / (rows[-1][\"minute\"] - rows[0][\"minute\"])\n    efficiency = total_tasks / energy_wh\n    ok = within_limits(peak_vram * 1024, peak_temp, efficiency)\n    print(f\"[CH16 배터리 모드 예제] 최대 VRAM={peak_vram * 1024:.0f}MiB | \"\n          f\"최고 온도={peak_temp}C | 평균 전력={avg_w:.1f}W | 완료={total_tasks}건 | \"\n          f\"30분={energy_wh:.2f}Wh | 8시간 추정={avg_w * 8:.1f}Wh | \"\n          f\"효율={efficiency:.1f} Tasks/Wh -> {'PASS' if ok else 'FAIL'}\")"
       },
       {
         ch: 17, part: 5, title: "4계층 통합 성능평가 하네스 & Go/No-Go 배포 심의 엔진",
@@ -751,7 +792,7 @@
             log: { L1: s.l1, L2: s.l2, L3: s.l3, L4: s.l4, min_layer: minLayer, decision: ok ? "GO" : "NO-GO" }
           };
         },
-        code: `def go_nogo_gate(scores, floor=80):\n    weak = {k: v for k, v in scores.items() if v < floor}\n    return {"decision": "GO" if not weak else "NO-GO", "failed_layers": weak}\nprint(go_nogo_gate({"L1": 89, "L2": 94, "L3": 84, "L4": 91}))`
+        code: "\"\"\"『VLAM 서비스 구축』 제17장. 4계층 통합 성능평가 하네스 & Go/No-Go 배포 심의\"\"\"\n\ndef run_go_nogo(layer_scores, min_floor=80.0):\n    failed = {k: v for k, v in layer_scores.items() if v < min_floor}\n    return {\"decision\": \"GO\" if not failed else \"NO-GO\", \"avg\": round(sum(layer_scores.values())/4, 1), \"failed\": failed}\n\nprint(run_go_nogo({\"L1_perception\": 89.2, \"L2_memory\": 94.0, \"L3_mcp_pass_k\": 84.5, \"L4_edge_sla\": 91.0}))"
       },
       {
         ch: 18, part: 5, title: "잊힐 권리 delete_session() 연쇄 삭제 전파 & 거버넌스 감사",
@@ -782,7 +823,7 @@
             log: { delete_sql: s.cascadeSql, delete_vec: s.cascadeVec, deletion_residual_hits: residual, kill_switch: s.killSwitch }
           };
         },
-        code: `def delete_session(sql_store, vec_store, sid):\n    sql_store.pop(sid, None)\n    vec_store.pop(sid, None)\n    residual = int(sid in sql_store) + int(sid in vec_store)\n    return {"deleted": sid, "deletion_residual_hits": residual}\nprint(delete_session({"s1": "raw"}, {"s1": [0.1, 0.2]}, "s1"))`
+        code: "\"\"\"『VLAM 서비스 구축』 제18장. 잊힐 권리 delete_session() 연쇄 삭제 전파 검증\"\"\"\n\ndef delete_session_cascade(sql_db, vec_index, audit_log, session_id):\n    sql_db.pop(session_id, None)\n    vec_index.pop(session_id, None)\n    audit_log.append({\"tombstone\": session_id, \"pii\": None})\n    residual = int(session_id in sql_db) + int(session_id in vec_index)\n    return {\"deletion_residual_hits\": residual, \"audit_tombstones\": len(audit_log)}\n\nprint(delete_session_cascade({\"s-42\": \"transcript\"}, {\"s-42\": [0.11, -0.24]}, [], \"s-42\"))"
       }
     ];
 
@@ -871,6 +912,19 @@
       ctx.clearRect(0, 0, W, H);
       ctx.fillStyle = "#0F172A";
       ctx.fillRect(0, 0, W, H);
+
+      const mobileBars = document.getElementById("mobileBars");
+      mobileBars.replaceChildren(...bars.map(bar => {
+        const row = document.createElement("div");
+        const value = document.createElement("strong");
+        const meter = document.createElement("i");
+        const pct = Math.max(0, Math.min(100, bar.v));
+        value.textContent = pct.toFixed(1) + "%";
+        meter.style.width = pct + "%";
+        meter.style.background = bar.c;
+        row.append(value, bar.name, meter);
+        return row;
+      }));
 
       // Grid lines
       ctx.strokeStyle = "rgba(148,163,184,0.16)";
@@ -984,7 +1038,7 @@
       return `# ============================================================================\n` +
              `# 『VLAM 서비스 구축』 제${chObj.ch}장 실습 코드 — ${chObj.title}\n` +
              `# Google Colab 새 노트 셀에 붙여넣고 Shift+Enter로 바로 실행하세요 (무료 CPU 지원)\n` +
-             `# 현재 시뮬레이터 설정값:\n${paramLines}\n` +
+             `# 웹 설정은 참고용입니다. Python은 교재 예시 입력으로 실행됩니다.\n${paramLines}\n` +
              `# ============================================================================\n\n` +
              chObj.code + "\n";
     }
@@ -1023,7 +1077,7 @@
       ta.focus();
       ta.select();
       try {
-        document.execCommand("copy");
+        if (!document.execCommand("copy")) throw new Error("Copy failed");
         flashCopySuccess();
       } catch (e) {
         showToast("복사에 실패했습니다. .py 다운로드 버튼을 이용해 주세요");
@@ -1087,6 +1141,7 @@
           source: lines
         });
       });
+      cells.forEach((cell, i) => { cell.id = "vlam-" + i; });
       const nb = {
         nbformat: 4,
         nbformat_minor: 5,
@@ -1113,11 +1168,12 @@
     function downloadCurrentFixture() {
       const chObj = getChapter(activeCh);
       const pad = String(activeCh).padStart(2, "0");
-      const normalRes = chObj.evalFn(Object.assign({}, state));
-      const faultState = Object.assign({}, state, chObj.fault);
+      const baseline = Object.fromEntries(chObj.controls.map(c => [c.id, c.val]));
+      const normalRes = chObj.evalFn(baseline);
+      const faultState = Object.assign({}, baseline, chObj.fault);
       const faultRes = chObj.evalFn(faultState);
       const rows = [
-        JSON.stringify({ scenario: "normal_baseline", chapter: `CH${pad}`, title: chObj.title, params: state, ok: normalRes.ok, verdict: normalRes.verdict, telemetry: normalRes.log }),
+        JSON.stringify({ scenario: "normal_baseline", chapter: `CH${pad}`, title: chObj.title, params: baseline, ok: normalRes.ok, verdict: normalRes.verdict, telemetry: normalRes.log }),
         JSON.stringify({ scenario: "fault_injection", chapter: `CH${pad}`, title: chObj.title, params: faultState, ok: faultRes.ok, verdict: faultRes.verdict, telemetry: faultRes.log })
       ].join("\n") + "\n";
       const fname = `VLAM_CH${pad}_fixture.jsonl`;

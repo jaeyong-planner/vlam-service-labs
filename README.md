@@ -3,7 +3,7 @@
 > **지은이**: 정재용  
 > **구성**: 전 18장 인터랙티브 웹 시뮬레이션 엔진(`index.html`) + Google Colab 통합 실습 워크북(`.ipynb`) + 장별 실행 파이썬 스크립트 18종(`labs/`)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1cKwoIzLL6uZud8FzHYDJN58nRSVYiQSk?ouid=115556057506317850927)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/jaeyong-planner/vlam-service-labs/blob/main/VLAM_전18장_구글코랩_실습워크북.ipynb)
 [![Reader Drive Archive](https://img.shields.io/badge/Google%20Drive-독자%20전용%20실습%20자료실-1E3A5F?style=flat)](https://drive.google.com/drive/folders/1Aypmo_l4KXfiM_IuLJKpL1ZeUONtk9Us)
 
 ---
@@ -11,20 +11,36 @@
 ## 1. 바로 체험하기 (설치 없음 · 무료 실행)
 
 ### 방법 A · 브라우저에서 전 18장 시뮬레이터 바로 실행
-1. 위 **Live Demo (GitHub Pages)** 배지를 클릭하거나 `index.html`을 브라우저로 엽니다.
+1. [실습 시뮬레이터](https://jaeyong-planner.github.io/vlam-service-labs/)를 열거나 `index.html`을 브라우저로 엽니다.
 2. 왼쪽 목차에서 학습 중인 장(**CH 01~18**)을 선택하고 슬라이더·토글·**장애 주입** 버튼으로 실시간 그래프, **PASS/FAIL 판정**, **JSONL 감사 로그**를 확인합니다.
-3. 우측 하단 **Python 코드 영역을 클릭**하면 현재 장의 실행 코드가 즉시 클립보드에 복사됩니다.
+3. 우측 하단 **Python 코드 영역을 클릭**하면 현재 장의 실행 코드가 즉시 클립보드에 복사됩니다. 복사·다운로드 코드는 교재 예시 입력으로 실행됩니다. 슬라이더와 장애 주입은 웹 화면에 적용됩니다.
 
 ### 방법 B · Google Colab에서 전 18장 파이썬 코드 실행
 1. 상단 **Open in Colab** 배지를 클릭합니다. (또는 `VLAM_전18장_구글코랩_실습워크북.ipynb`를 내려받아 [Google Colab](https://colab.research.google.com/)의 `파일 → 노트 업로드`로 엽니다.)
 2. 메뉴에서 **`런타임(Runtime)` → `모두 실행(Run all)`**을 누르거나, 원하는 장의 셀 왼쪽 **▶ 버튼(`Shift + Enter`)**을 누릅니다.
 3. **유료 GPU나 외부 API 키 없이** Colab 기본 무료 CPU 런타임에서 18개 실습 셀이 모두 바로 실행됩니다.
 
-### 방법 C · 로컬 PC에서 실행 (Python 3.10+)
+### 방법 C · Windows PowerShell에서 실행 (교재 부록 C.8의 Python 3.12)
+
+[최신 ZIP](https://github.com/jaeyong-planner/vlam-service-labs/archive/refs/heads/main.zip)을 내려받고 압축을 풉니다. 탐색기에서 `labs`와 `requirements.txt`가 보이는 폴더를 연 뒤 주소창에 `powershell`을 입력합니다. 일반 사용자 권한으로 실행할 수 있습니다.
+
+```powershell
+py -3.12 -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+& $py -m pip install -r requirements.txt
+& $py -X utf8 .\labs\VLAM_CH01_lab.py
+& $py -X utf8 .\labs\VLAM_CH14_lab.py
+```
+
+14장은 유효 시간 60초를 기준으로 45초에 승인 1건, 60초와 90초에 승인 0건을 출력합니다. 세 줄 모두 `PASS`이고 `$LASTEXITCODE`가 0이면 정상입니다. [장별 교재 위치와 검증 방법](docs/windows.md)을 참고하세요.
+
+**부록 C.8의 제품 스타터**는 [독자 자료실](https://drive.google.com/drive/folders/1Aypmo_l4KXfiM_IuLJKpL1ZeUONtk9Us)의 02번 ZIP에 있습니다. 제품 스타터는 그 ZIP의 `requirements.txt`로 설치합니다. 기존 자료에서 `WinError 32`가 나면 위 최신 ZIP을 별도 폴더에 풀어 실행하세요. 한 파일만 필요하면 웹 시뮬레이터에서 해당 장의 `.py`를 내려받으세요. 저장소의 13~16장은 `vlam_fixtures.py`도 함께 사용합니다.
+
+### 방법 D · macOS 또는 Linux에서 실행 (Python 3.10+)
 ```bash
 git clone https://github.com/jaeyong-planner/vlam-service-labs.git
 cd vlam-service-labs
-pip install numpy
+python3 -m pip install -r requirements.txt
 python3 labs/VLAM_CH01_lab.py
 ```
 
@@ -34,6 +50,7 @@ python3 labs/VLAM_CH01_lab.py
 
 ```text
 vlam-service-labs/
+├── requirements.txt                         # 장별 실습용 NumPy
 ├── README.md                                # 실습 안내 및 빠른 시작 가이드
 ├── index.html                               # 전 18장 인터랙티브 웹 시뮬레이션·테스트 엔진 (GitHub Pages 진입점)
 ├── VLAM_전18장_구글코랩_실습워크북.ipynb       # 전 18장 통합 Google Colab 실행 워크북
@@ -64,34 +81,13 @@ vlam-service-labs/
 | CH 11 | 제11장. 다인 공유 공간 선호 충돌 해소 & W3C DPV 동의 격리 | [`labs/VLAM_CH11_lab.py`](labs/VLAM_CH11_lab.py) |
 | CH 12 | 제12장. TASK.md 완료 계약 파서 & Liar Atlas Lie Gap = 0.00 게이트 | [`labs/VLAM_CH12_lab.py`](labs/VLAM_CH12_lab.py) |
 | CH 13 | 제13장. 공개 VLA 가중치 SHA-256 Lock 무결성 및 양자화 프로파일링 | [`labs/VLAM_CH13_lab.py`](labs/VLAM_CH13_lab.py) |
-| CH 14 | 제14장. 스마트글래스 SQLite WAL + BEGIN IMMEDIATE 원자적 동의 소비 | [`labs/VLAM_CH14_lab.py`](labs/VLAM_CH14_lab.py) |
+| CH 14 | 제14장. 스마트글래스 SQLite WAL + BEGIN IMMEDIATE 동시 승인과 재연결 | [`labs/VLAM_CH14_lab.py`](labs/VLAM_CH14_lab.py) |
 | CH 15 | 제15장. 500ms 선제 추론 & 257채널 0.2초 어택 타이밍 검증 | [`labs/VLAM_CH15_lab.py`](labs/VLAM_CH15_lab.py) |
-| CH 16 | 제16장. 6GB 로컬 온프레미스 VRAM 예산 및 8시간 전력(Wh) 계측 | [`labs/VLAM_CH16_lab.py`](labs/VLAM_CH16_lab.py) |
+| CH 16 | 제16장. 6GB 로컬 온프레미스 VRAM 예산 및 30분 예제 기반 8시간 전력량 추정 | [`labs/VLAM_CH16_lab.py`](labs/VLAM_CH16_lab.py) |
 | CH 17 | 제17장. 4계층 통합 성능평가 하네스 & Go/No-Go 배포 심의 | [`labs/VLAM_CH17_lab.py`](labs/VLAM_CH17_lab.py) |
 | CH 18 | 제18장. 잊힐 권리 delete_session() 연쇄 삭제 전파 검증 | [`labs/VLAM_CH18_lab.py`](labs/VLAM_CH18_lab.py) |
 
 ---
-
-## 4. 책 독자 전용 비공개·링크 보유자 전용 운영 가이드
-
-> **중요**: GitHub **Private(비공개)** 저장소는 초대된 GitHub 계정만 열람할 수 있어, 책의 QR·URL만 알고 들어온 일반 독자에게는 `404` 오류가 납니다. 출간 전·독자 전용 운영 목적에 따라 아래 두 가지 방식 중 선택하세요.
-
-### 방식 1 · 출간 전 완전 비공개 검수용 (초대된 사람만 접근)
-1. GitHub에서 **Private(비공개)** 저장소(예: `vlam-service-labs`)를 생성합니다.
-2. 이 패키지 압축을 푼 폴더에서 아래 명령을 실행합니다(또는 `./deploy_to_github.sh <저장소_URL>`):
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Add VLAM 18-chapter interactive simulator, Colab workbook, and README"
-   git remote add origin https://github.com/jaeyong-planner/vlam-service-labs.git
-   git push -u origin main
-   ```
-3. 편집자·베타 독자는 **Settings → Collaborators**에서 GitHub 아이디로 초대합니다.
-
-### 방식 2 · 책 QR·URL을 아는 독자만 로그인 없이 바로 실행 (검색 비노출 권장)
-- **검색 차단 기본 적용 완료**: 이 패키지의 `index.html`에는 `<meta name="robots" content="noindex, nofollow, noarchive">`가, 루트에는 `robots.txt (Disallow: /)`가 이미 포함되어 있어 Google·Naver 검색에 노출되지 않습니다.
-- **Google Colab 워크북**: `VLAM_전18장_구글코랩_실습워크북.ipynb`를 Google Drive에 올리고 공유 설정을 **`링크가 있는 모든 사용자 (뷰어)`**로 두면, 검색에는 전혀 노출되지 않으면서 책의 URL/QR을 아는 독자만 로그인 한 번으로 Colab에서 즉시 실행할 수 있습니다.
-- **웹 시뮬레이터(`index.html`)**: Netlify / Cloudflare Pages / Vercel에 Private Git 저장소를 연결해 추측하기 어려운 비공개 URL(예: `https://vlam-book-9f4k2x.pages.dev`)로 배포하면, GitHub 저장소는 **완전 Private**로 유지하면서도 책의 URL을 아는 독자만 로그인 없이 바로 웹 시뮬레이터를 실행할 수 있습니다.
 
 ## 제15~18장 2차 심화 증보 및 실전 캐릭터·감사 실습 코드
 - `labs/sec15_11_avatar_pipeline.py`: 생성형 캐릭터 후보 탐색·단일 증분 정체성 유지 편집·I2V 클립·기본 아바타 롤백 파이프라인
@@ -99,3 +95,24 @@ vlam-service-labs/
 - `labs/sec16_07_vram_thermal_governor.py`: 6GB VRAM·히스테리시스 열 거버너·24회 지속 부하 자동 프로파일러
 - `labs/sec17_05_release_gate_engine.py`: 4계층 통계 검정(윌슨 95% CI·쌍체 맥니마)·`pass^5`·최악 코호트·`Lie Gap` 통합 판정기
 - `labs/sec18_06_governance_auditor.py` · `labs/sec18_06_notice_sbom_builder.py`: LLMOps PSI 드리프트·5중 저장소 삭제 전파 감사 및 4계층 IP 상속·`NOTICE`/CycloneDX SBOM 생성기
+
+<details>
+<summary>편집자용 배포 안내</summary>
+
+### 출간 전 비공개 검수용 복제본
+1. 기존 작업 폴더와 분리해 GitHub에서 **Private(비공개)** 저장소(예: `vlam-service-labs`)를 생성합니다.
+2. 이 패키지 압축을 푼 폴더에서 아래 명령을 실행합니다(또는 `./deploy_to_github.sh <저장소_URL>`):
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "Add VLAM 18-chapter interactive simulator, Colab workbook, and README"
+   git remote add origin <비공개_복제본_URL>
+   git push -u origin main
+   ```
+3. 편집자·베타 독자는 **Settings → Collaborators**에서 GitHub 아이디로 초대합니다.
+
+### 독자용 링크 관리
+
+공개 저장소와 GitHub Pages는 누구나 열 수 있습니다. 검색 제한 설정만으로 접근을 제한할 수 없습니다. 링크를 아는 모든 사용자가 열 수 있도록 설정한 Drive 문서와 Colab 워크북도 재공유될 수 있으므로 비공개 검수본과 구분하세요.
+
+</details>

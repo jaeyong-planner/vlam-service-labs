@@ -5,9 +5,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import tempfile
 from pathlib import Path
 
-FIXTURE_DIR = Path("/tmp/vlam_fixtures")
+FIXTURE_DIR = Path(tempfile.gettempdir()) / "vlam_fixtures"
 
 
 def ensure_fixtures(base_dir: Path = FIXTURE_DIR) -> dict[str, Path]:
@@ -71,7 +72,7 @@ def ensure_fixtures(base_dir: Path = FIXTURE_DIR) -> dict[str, Path]:
             "power_active_w": round(32.5 + minute * 0.08, 2),
             "power_idle_w": 8.2,
             "temp_c": round(64.0 + minute * 0.35, 1),
-            "completed_tasks_5m": 150,
+            "completed_tasks_5m": 150 if minute else 0,  # 0분은 측정 시작점
         })
     ch16_path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
 
@@ -81,6 +82,12 @@ def ensure_fixtures(base_dir: Path = FIXTURE_DIR) -> dict[str, Path]:
         "ch15": ch15_path,
         "ch16": ch16_path,
     }
+
+
+def read_fixture(chapter: str) -> str:
+    """한 번 실행할 때만 쓰는 데이터. 다른 실습과 파일을 공유하지 않는다."""
+    with tempfile.TemporaryDirectory(prefix="vlam-") as tmp:
+        return ensure_fixtures(Path(tmp))[chapter].read_text(encoding="utf-8")
 
 
 if __name__ == "__main__":
