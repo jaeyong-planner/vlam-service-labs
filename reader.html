@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#123745">
+<link rel="icon" href="data:,">
+<title>VLAM 서비스 구축 | 독자 실습 자료실</title>
+<style>
+:root{--ink:#123745;--text:#435c65;--sea:#006d61;--mint:#def3ed;--line:#d7e2df;--sun:#ffbd46;--gap:clamp(22px,3.6vw,48px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fafbf8;color:var(--ink);font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.33;letter-spacing:-.05em}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #d26416;outline-offset:4px}
+header,main,footer{width:min(1096px,92%);margin:auto}
+header,nav,.actions,.sect,.row,footer,.ref{display:flex;align-items:center;gap:20px}
+header,footer,.sect{justify-content:space-between}
+header{padding:21px 0;font-weight:700}
+.brand{display:flex;align-items:center;gap:12px;font-size:18px}
+.logo{background:var(--ink);color:white;padding:6px 11px;border-radius:7px;letter-spacing:.07em;font:800 15px/1.55 Arial,sans-serif}
+nav{font-size:14px;color:var(--text)}
+.hero{display:grid;grid-template-columns:1.28fr 1fr;align-items:center;padding:var(--gap);background:var(--ink);border-radius:22px;color:white;position:relative;isolation:isolate;overflow:hidden}
+.eyebrow{color:#85e0cf;font-size:14px;font-weight:bold;letter-spacing:.04em}
+h1{font-size:clamp(33px,4vw,50px);margin:12px 0 14px}
+.hero p{color:#e3efef;line-height:1.8;max-width:490px}
+.actions{margin-top:26px;flex-wrap:wrap;font-weight:700}
+.start{display:inline-flex;justify-content:center;align-items:center;gap:24px;padding:13px 21px;border-radius:9px;color:#102f3a;background:var(--sun)}
+.start:hover{background:#ffd178;text-decoration:none}
+.ar{font:22px Arial}
+.art{width:100%;max-height:268px}
+section{margin-top:42px;scroll-margin-top:22px}
+h2{font-size:26px}.sect{margin-bottom:16px;flex-wrap:wrap;gap:12px}
+.paths{display:grid;grid-template-columns:repeat(3,1fr);background:white;border:1px solid var(--line);border-radius:14px;padding:24px 0}
+.paths article{display:flex;flex-direction:column;padding:0 28px}
+article+article{border-left:1px solid var(--line)}
+.kind,small,footer{font-size:14px;color:var(--text)}
+.kind{font-weight:700;color:var(--sea);margin-bottom:8px}
+h3{font-size:21px}
+article p{margin:10px 0 15px;font-size:15px;color:var(--text);flex-grow:1}
+.link{font-weight:bold;color:var(--sea);display:inline-block}
+.link:after,.row:after{content:"↗";margin-left:7px;font-family:Arial}
+details{border-bottom:1px solid var(--line);padding:13px 0}
+summary{font-weight:700;cursor:pointer;min-height:30px;line-height:30px}
+details p{color:var(--text);margin:10px 0}
+code{font-size:.91em;word-break:break-all}
+pre{background:#143947;color:#fff;padding:15px;overflow:auto;border-radius:9px;font-size:14px}
+#find{width:min(100%,292px);padding:11px 14px;border:1px solid #8ba4a4;border-radius:9px;background:white;font:inherit;color:inherit}
+#chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}
+.row{gap:12px;border-bottom:1px solid var(--line);padding:15px 3px;font-weight:700}
+.row:hover,.ref:hover{background:var(--mint);text-decoration:none}
+.row b,.ref b{font:700 15px/1.5 Consolas,monospace;color:var(--sea)}
+.row span{flex:1}
+.row small{font-weight:400;font-size:13px}
+.row:after{color:var(--sea);margin:0 3px}
+[hidden]{display:none!important}
+#count{display:inline-block;margin-bottom:6px;color:var(--text);font-size:14px}
+.ref{border-bottom:1px solid var(--line);padding:16px 3px;gap:16px}
+.ref span{flex:1}.ref strong{display:block}.ref small{display:block;margin-top:2px}
+footer{margin:50px auto 24px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap;font-weight:bold}
+@media(max-width:820px){.paths{grid-template-columns:1fr;padding:0 21px}article+article{border:0;border-top:1px solid var(--line)}.paths article{padding:18px 0}article p{margin:5px 0 9px}.kind{margin-bottom:5px}#chapters{grid-template-columns:1fr}.hero{grid-template-columns:1.4fr 1fr}.hero p br{display:none}.row{font-size:15px}}
+@media(max-width:620px){body{font-size:15px}header{align-items:start;gap:8px;padding:16px 0;flex-direction:column}.brand{font-size:16px}nav{width:100%;justify-content:space-between;gap:6px}.hero{display:block;border-radius:14px}.art{position:absolute;width:87px;right:13px;top:17px}.hero p{padding-top:5px}h1{font-size:clamp(23px,7.2vw,29px);max-width:100%}.eyebrow{font-size:12px}.actions{margin-top:18px;gap:14px}.start{font-size:16px;width:100%}.actions a+a{margin:auto}section{margin-top:30px}h2{font-size:23px}h3{font-size:19px}#find{width:100%}.row{gap:8px}.row small{font-size:12px}.ref{gap:10px}.ref a{font-size:14px}.ref small{font-size:13px}footer{gap:10px;margin-top:30px}}
+</style>
+</head>
+<body id="top">
+<header><div class="brand"><span class="logo">VLAM</span>서비스 구축 <small>독자 실습 자료실</small></div>
+<nav aria-label="바로가기"><a href="#choose">실습 방법</a><a href="#labs">장별 실습</a><a href="#files">자료 다운로드</a></nav></header>
+<main>
+<div class="hero">
+<div>
+<div class="eyebrow">처음이라면 · 1장 실습</div>
+<h1>로봇은 컵을<br>끝까지 따라갈까요?</h1>
+<p>설치 없이 바로 시작하세요. 실습 화면에서 <strong>장애 주입</strong>을 누르면<br> 컵이 가려졌을 때 성공률이 어떻게 달라지는지 볼 수 있습니다.</p>
+<div class="actions"><a class="start" href="index.html?ch=1">1장 실습 시작하기 <span class="ar" aria-hidden="true">→</span></a><a href="#labs">다른 장 찾기 ↓</a></div>
+</div>
+<svg class="art" aria-hidden="true" viewBox="0 0 440 282" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#87cbbb" opacity=".28"/></pattern></defs>
+<rect width="440" height="282" fill="url(#g)"/>
+<path d="M18 232H418" stroke="#54938f" stroke-width="2"/>
+<ellipse cx="289" cy="241" rx="128" ry="11" fill="#0a2c39"/>
+<g stroke="#092c37" stroke-width="7" stroke-linejoin="round">
+<path d="M314 212 363 96" stroke-width="50"/><path d="M314 212 363 96" stroke="#8dc6c1" stroke-width="36"/>
+<path d="m361 96-121-49" stroke-width="52" stroke-linecap="round"/><path d="m361 96-121-49" stroke="#e5f2eb" stroke-width="38" stroke-linecap="round"/>
+<path d="m240 47-99 48" stroke-width="42"/><path d="m240 47-99 48" stroke="#adddd2" stroke-width="29"/>
+<path d="M272 231v-14q0-22 22-22h43q21 0 21 22v14Z" fill="#e5f2eb"/>
+<circle cx="361" cy="96" r="29" fill="#e5f2eb"/><circle cx="240" cy="47" r="26" fill="#74c9bd"/>
+<path d="M108 81h52l10 25-16 18h-39l-15-18Z" fill="#e5f2eb"/>
+<path d="M116 122 99 135v19m54-32 17 13v19" stroke="#93d7ca" stroke-width="9" stroke-linecap="round"/>
+</g>
+<g fill="#143b47"><circle cx="361" cy="96" r="12"/><circle cx="240" cy="47" r="10"/><circle cx="135" cy="103" r="12"/></g>
+<circle cx="135" cy="103" r="5" fill="#ffbd46"/><path d="M297 214h36" stroke="#147d70" stroke-width="6" stroke-linecap="round"/>
+<path d="m135 127-23 43h46Z" fill="#8ce7d3" opacity=".22"/>
+<path d="M96 178v-14h14m46 0h18v14m0 33v15h-15m-49 0H96v-15" stroke="#86e7d1" stroke-width="3"/>
+<path d="M157 183c30-9 31 25-2 22" stroke="#ffbd46" stroke-width="7"/>
+<path d="M110 173h49l-3 39q0 9-9 9h-24q-9 0-9-9Z" fill="#ffbd46"/>
+<ellipse cx="134.5" cy="174" rx="24.5" ry="5" fill="#ffe6a7"/><ellipse cx="134.5" cy="174" rx="19" ry="2.7" fill="#ac601e"/>
+<path d="M26 176h38l-4 37q0 7-7 7H37q-7 0-7-7ZM64 183q21 0 0 20" stroke="#87cbbb" stroke-dasharray="4 4" stroke-width="2"/>
+<path d="M34 154q19-21 46 0m-13 0h13v-12" stroke="#ffbd46" stroke-width="3"/>
+</svg>
+</div>
+<section id="choose">
+<div class="sect"><h2>어떻게 실습할까요?</h2></div>
+<div class="paths">
+<article><div class="kind">브라우저 · 설치 없이</div><h3>화면에서 값 바꿔 보기</h3><p>장별로 슬라이더와 버튼을 조작해 결과를 비교합니다. 처음 상태로 돌아가려면 ‘초기화’를 누르세요.</p><a class="link" href="#labs">18개 실습 보기</a></article>
+<article><div class="kind">01 · Google Colab</div><h3>파이썬 코드 실행하기</h3><p>Google 계정으로 로그인하고 원하는 장의 코드 왼쪽 ▶를 누르세요. 수정한 코드는 내 Drive에 사본으로 저장하세요.</p><a class="link" href="https://colab.research.google.com/drive/1cKwoIzLL6uZud8FzHYDJN58nRSVYiQSk">Colab 워크북 열기</a></article>
+<article><div class="kind">02 · 내 PC</div><h3>제품 스타터 실행하기</h3><p>부록 C.8을 따라간다면 02번 ZIP 하나면 됩니다. 압축을 풀고 SETUP_AND_PRODUCT_GUIDE.md를 열어 보세요.</p><a class="link" href="https://drive.google.com/file/d/1S7c5bv0HXlzFPVVc93Aidp7lqZ4kScLK/view">02번 실습 ZIP 열기</a></article>
+</div>
+<details><summary>Windows에서 02번 ZIP을 실행하는 방법</summary>
+<p>Python 3.12를 설치하고 ZIP을 풀어 주세요. 탐색기에서 <code>requirements.txt</code>와 <code>product_starter</code>가 함께 보이는 폴더로 들어갑니다. 주소창에 <code>powershell</code>을 입력한 뒤 Enter를 누르세요.</p>
+<pre tabindex="0" aria-label="PowerShell 실행 명령">py -3.12 -m venv .venv
+$py = ".\.venv\Scripts\python.exe"
+&amp; $py -m pip install -r requirements.txt
+&amp; $py -X utf8 labs/VLAM_CH01_lab.py
+&amp; $py -X utf8 labs/VLAM_CH14_lab.py
+&amp; $py -X utf8 product_starter/backend_fastapi/test_starter_e2e.py</pre>
+<p>1장은 정상과 장애 사례를 비교하므로 PASS와 FAIL이 함께 나옵니다. 14장에서는 승인 건수가 순서대로 1, 0, 0이고 마지막 제품 스타터 검증은 6/6이면 정상입니다.</p>
+</details>
+</section>
+<section id="labs">
+<div class="sect"><h2>장별 실습 바로가기</h2><input id="find" type="search" aria-label="실습 검색" placeholder="장 번호나 주제 검색  예) 14, 전력"></div>
+<div id="count" role="status">전체 18장 · 본책의 실습 절과 파일 안내 쪽수</div>
+<div id="chapters">
+<a class="row" href="index.html?ch=1" data-words="가림 장애 검증 pass@k"><b>01장</b><span>컵을 추적하는 폐루프 제어</span><small>1.9절 · 59쪽</small></a>
+<a class="row" href="index.html?ch=2" data-words="7-DoF 256-bin 양자화"><b>02장</b><span>로봇 좌표와 행동 토큰 변환</span><small>2.9절 · 97쪽</small></a>
+<a class="row" href="index.html?ch=3" data-words="Flow Matching 앙상블 Action Chunking"><b>03장</b><span>행동을 묶어 궤적 비교하기</span><small>3.8절 · 137쪽</small></a>
+<a class="row" href="index.html?ch=4" data-words="정제 혼합"><b>04장</b><span>시연 데이터의 품질 점검</span><small>4.8절 · 177쪽</small></a>
+<a class="row" href="index.html?ch=5" data-words="GUI WAM 충돌"><b>05장</b><span>화면 조작과 안전 필터</span><small>5.8절 · 214쪽</small></a>
+<a class="row" href="index.html?ch=6" data-words="Grounding Gap 언어 순응"><b>06장</b><span>지시를 제대로 따르는지 확인하기</span><small>6.8절 · 251쪽</small></a>
+<a class="row" href="index.html?ch=7" data-words="TCO 지연"><b>07장</b><span>API와 로컬 모델의 비용 비교</span><small>7.8절 · 290쪽</small></a>
+<a class="row" href="index.html?ch=8" data-words="공급망 인터페이스"><b>08장</b><span>여러 나라의 모듈 조합하기</span><small>8.9절 · 327쪽</small></a>
+<a class="row" href="index.html?ch=9" data-words="시점 정합 PIT 누수"><b>09장</b><span>미래 데이터가 섞였는지 확인하기</span><small>9.8절 · 370쪽</small></a>
+<a class="row" href="index.html?ch=10" data-words="MCP 멱등성 권한"><b>10장</b><span>같은 요청의 중복 실행 막기</span><small>10.9절 · 411쪽</small></a>
+<a class="row" href="index.html?ch=11" data-words="W3C DPV 철회"><b>11장</b><span>공유 공간의 선호와 동의 관리</span><small>11.9절 · 450쪽</small></a>
+<a class="row" href="index.html?ch=12" data-words="Liar Atlas Lie Gap"><b>12장</b><span>완료 표시와 실행 증거 비교</span><small>12.9절 · 492쪽</small></a>
+<a class="row" href="index.html?ch=13" data-words="VLA FP16 Q4"><b>13장</b><span>모델 양자화와 무결성 확인</span><small>13.9절 · 531쪽</small></a>
+<a class="row" href="index.html?ch=14" data-words="SQLite 토큰 만료 망 단절"><b>14장</b><span>스마트글래스 동시 승인과 재연결</span><small>14.10절 · 572쪽</small></a>
+<a class="row" href="index.html?ch=15" data-words="에코 EchoGuard 어택"><b>15장</b><span>실시간 캐릭터의 반응 속도</span><small>15.14절 · 644쪽</small></a>
+<a class="row" href="index.html?ch=16" data-words="VRAM 온도 열 배터리"><b>16장</b><span>6GB GPU의 메모리와 전력량</span><small>16.10절 · 683쪽</small></a>
+<a class="row" href="index.html?ch=17" data-words="Go No-Go 하네스"><b>17장</b><span>네 계층의 성능과 배포 판정</span><small>17.8절 · 725쪽</small></a>
+<a class="row" href="index.html?ch=18" data-words="잊힐 권리 거버넌스"><b>18장</b><span>사용자 데이터 삭제 확인</span><small>18.8절 · 765쪽</small></a>
+</div>
+</section>
+<section id="files"><div class="sect"><h2>자료 다운로드</h2><small>Drive에서 파일을 연 뒤 다운로드 버튼을 누르세요.</small></div>
+<a class="ref" href="https://drive.google.com/file/d/1cKwoIzLL6uZud8FzHYDJN58nRSVYiQSk/view"><b>01</b><span><strong>파이썬 실습 워크북</strong><small>1~18장의 코드를 담은 노트북입니다. 설치 없이 실행하려면 위의 Colab 워크북을 여세요.</small></span><span class="link" style="flex:none">IPYNB 열기</span></a>
+<a class="ref" href="https://drive.google.com/file/d/1S7c5bv0HXlzFPVVc93Aidp7lqZ4kScLK/view"><b>02</b><span><strong>PC 실습과 제품 스타터</strong><small>부록 C.8의 설치 안내, 18장 전체 코드와 제품 스타터가 들어 있습니다.</small></span><span class="link" style="flex:none">ZIP 열기</span></a>
+<a class="ref" href="https://drive.google.com/file/d/12b0a-__k1mj_xaWgtlsqloovNoWgO0pR/view"><b>03</b><span><strong>심화 실습 코드</strong><small>14~18장을 절별로 실습할 때 사용합니다. 압축을 풀고 README.md를 먼저 읽으세요.</small></span><span class="link" style="flex:none">ZIP 열기</span></a>
+<a class="ref" href="https://drive.google.com/file/d/1RnkuvznHwferxbfYKwzqB1q91m0azYSY/view"><b>04</b><span><strong>캐릭터 동작 데모</strong><small>15장 실습입니다. 압축을 푼 뒤 폴더 안의 HTML 파일을 Chrome으로 여세요.</small></span><span class="link" style="flex:none">ZIP 열기</span></a>
+<a class="ref" href="https://drive.google.com/file/d/1358j69u2i8nD5RXxYmBWHmaMAgKVt9B2/view"><b>05</b><span><strong>핵심 요약과 실습 핸드북</strong><small>18장의 핵심 내용과 체크리스트를 62쪽으로 정리했습니다.</small></span><span class="link" style="flex:none">PDF 열기</span></a>
+</section>
+</main>
+<footer><a href="https://drive.google.com/drive/folders/1Aypmo_l4KXfiM_IuLJKpL1ZeUONtk9Us">Google Drive 자료실 ↗</a><a href="https://github.com/jaeyong-planner/vlam-service-labs">GitHub 소스 코드 ↗</a><a href="#top">맨 위로 ↑</a></footer>
+<script>
+const input = document.querySelector('#find');
+const rows = Array.from(document.querySelectorAll('.row'));
+const count = document.querySelector('#count');
+const initial = count.textContent;
+function filterChapters() {
+  const q = input.value.trim().toLowerCase().replace(/\s/g,'');
+  const chapter = q.match(/^(?:ch|제)?0*(\d+)장?$/);
+  let total = 0;
+  rows.forEach((row,i) => {
+    const matches = chapter ? i+1 === Number(chapter[1]) :
+      (row.textContent+row.dataset.words).toLowerCase().replace(/\s/g,'').includes(q);
+    row.hidden = !matches;
+    if (matches) total++;
+  });
+  count.textContent = !q ? initial : total ? total+'개 실습' : '일치하는 실습이 없습니다. 1~18 사이의 장 번호나 다른 단어를 입력하세요.';
+}
+input.addEventListener('input',filterChapters);
+window.addEventListener('pageshow',filterChapters);
+if(location.protocol==='file:'){
+  document.querySelectorAll('a[href^="index.html?"]').forEach(a=>{
+    a.href='https://jaeyong-planner.github.io/vlam-service-labs/'+a.getAttribute('href');
+  });
+}
+</script>
+</body>
+</html>

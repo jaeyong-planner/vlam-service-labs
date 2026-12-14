@@ -1,5 +1,8 @@
 # 『VLAM 서비스 구축: 보는 AI에서 행동하는 서비스까지』 동반 실습 저장소
 
+**[독자 실습 자료실 열기](https://jaeyong-planner.github.io/vlam-service-labs/reader.html)** · 장별 웹 실습, Colab 워크북, 부록 C.8 제품 스타터와 핸드북을 한곳에서 찾을 수 있습니다.
+
+
 > **지은이**: 정재용  
 > **구성**: 전 18장 인터랙티브 웹 시뮬레이션 엔진(`index.html`) + Google Colab 통합 실습 워크북(`.ipynb`) + 장별 실행 파이썬 스크립트 18종(`labs/`)
 
