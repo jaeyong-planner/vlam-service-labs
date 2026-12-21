@@ -86,5 +86,38 @@
       "3d-lab",
       "vlam-service-labs"
     ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "boolean_input_cases",
+    "equals": 56,
+    "fields": [
+      "VLAM",
+      "boolean_input_cases",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "edge_cases_corrected",
+    "equals": 16,
+    "fields": [
+      "VLAM",
+      "edge_cases_corrected",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "sample_edits_passed",
+    "equals": 13,
+    "fields": [
+      "VLAM",
+      "sample_edits_passed",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
   }
 ]

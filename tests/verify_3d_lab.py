@@ -90,6 +90,10 @@ def lesson_runs(p):
         start(p)
         log = complete(p)
         assert "[ERROR]" not in log
+        expected = "false" if n in (11, 13, 17, 19, 23, 26) else "true"
+        assert p.get_attribute("#script-result", "data-state") == expected, (n, log)
+        assert log.count("[RESULT]") == 1 and expected in log.split("[RESULT]")[1]
+        assert p.locator("#lesson-check").text_content().startswith("샘플 조건 · ")
         if n in (1, 25, 28):
             assert log.index("[GRASP]") < log.index("[PLACE]")
             assert p.locator("#tel-cup").text_content().startswith("ZONE B")
@@ -107,7 +111,17 @@ def lesson_runs(p):
 
 
 def check_inputs(p):
+    for code, expected in (("true", "true"), ("false;", "false"), ("return false;", "false"),
+                           ("return await robot.isCupAt('zone_a');", "true"),
+                           ("return await robot.isCupAt('zone_b');", "false")):
+        start(p, code)
+        assert expected in complete(p).split("[RESULT]")[1]
+        assert p.get_attribute("#script-result", "data-state") == expected
+    start(p, "robot.log('true')")
+    assert "[RESULT]" not in complete(p)
+    assert p.locator("#script-result").text_content() == "반환값 없음"
     for code in (
+        "return 'false'", "return 0", "return null", "return await robot.isCupAt('unknown')",
         "robot.detachCup('zone_b')", "robot.detachCup('unknown')", "robot.attachCup()",
         "await robot.moveJoints({headYaw:NaN})", "await robot.moveJoints({constructor:30})",
         "await robot.wait(Infinity)", "await robot.grip(10,{forceLimitN:-1})",
@@ -117,6 +131,7 @@ def check_inputs(p):
         start(p, code)
         log = complete(p, "ERROR")
         assert "[DONE]" not in log and "[PLACE]" not in log
+        assert p.get_attribute("#script-result", "data-state") == "error" and "[RESULT]" not in log
         assert "NaN" not in p.locator("#tel-r").text_content()
     start(p, "throw {toString(){throw new Error('invalid message')}}")
     assert "문자로 변환" in complete(p, "ERROR")
@@ -134,8 +149,45 @@ def check_inputs(p):
     assert "120/1/2/2.5" in complete(p)
 
 
+def check_sample_edits(p):
+    cases = [
+        (3, "bins = 256", "bins = 65536", "true", "0.002747°/bin"),
+        (9, "0.7, swingSec = 0.3, resetSec = 0.75", "0.23, swingSec = 0.46, resetSec = 0.93", "true", "3.00초"),
+        (14, "consentGranted = true", 'consentGranted = "false"', "error", "불리언"),
+        (15, "6.안전/거버넌스", "6.", "false", "빠짐없이"),
+        (15, "6.안전/거버넌스", "6.비전/센서", "false", "빠짐없이"),
+        (17, "int4Ms = 24", "int4Ms = 41.7", "false", "41.667ms/step"),
+        (19, "maxForceN = 10", "maxForceN = NaN", "error", "허용 기준"),
+        (20, "kvGB = 1.1", "kvGB = 1.504", "false", "0.004GB 초과"),
+        (22, "successRate = 0.90", "successRate = 90", "error", "0~1"),
+        (22, "successRate = 0.90", "successRate = 0.84999", "false", "84.999%"),
+        (22, "successRate = 0.90", "successRate = 0.85", "true", "85.0%"),
+        (23, "rates = [92, 89, 81]", "rates = []", "error", "한 건 이상"),
+        (28, 'robot.detachCup("zone_b");', "", "false", "거짓")
+    ]
+    for n, marker, replacement, state, text in cases:
+        select(p, n)
+        if n == 17:
+            p.evaluate("document.querySelector('#param-hz').value = 24")
+        code = p.input_value("#code-editor")
+        assert code.count(marker) == 1, (n, marker)
+        start(p, code.replace(marker, replacement))
+        log = complete(p, "ERROR" if state == "error" else "DONE")
+        assert p.get_attribute("#script-result", "data-state") == state and text in log, (n, log)
+        assert ("[RESULT]" in log) == (state != "error")
+    return len(cases)
+
+
 def check_controls(p):
     select(p, 13)
+    start(p, "await robot.wait(1); return true;")
+    p.locator("#code-editor").fill("return false;")
+    assert "[EDIT]" in complete(p)
+    assert p.get_attribute("#script-result", "data-state") == "edited"
+    start(p)
+    assert "false" in complete(p)
+    p.dispatch_event("#param-force", "input")
+    assert p.get_attribute("#script-result", "data-state") == "edited"
     p.evaluate("document.querySelector('#param-speed').value=1")
     start(p, "await robot.moveJoints({headYaw:62},1.4);await robot.wait(0.4);robot.log('resumed')")
     p.wait_for_function("Number(document.querySelector('#num-headYaw').value)>0")
@@ -153,6 +205,7 @@ def check_controls(p):
     assert "old" not in p.locator("#console-log").text_content()
     p.evaluate("document.querySelector('#btn-stop-code').click()")
     assert "[STOP]" in p.locator("#console-log").text_content()
+    assert p.locator("#script-result").text_content() == "실행 중단"
     assert "제한" not in p.locator("#interlock-text").text_content()
     start(p, "while(true){}")
     p.wait_for_timeout(350)
@@ -163,6 +216,7 @@ def check_controls(p):
     p.wait_for_timeout(600)
     assert "stale" not in p.locator("#console-log").text_content()
     assert p.locator("#mode-badge").text_content() == "AUTO"
+    assert p.locator("#script-result").text_content() == "판정 대기"
 
 
 def verify(file):
@@ -197,6 +251,7 @@ def verify(file):
             check_inputs(page)
             if key == "http":
                 summary["lessons_passed"] = lesson_runs(page)
+                summary["sample_edits_passed"] = check_sample_edits(page)
             else:
                 select(page, 28)
                 start(page)
