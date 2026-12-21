@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXUS-H1 | VLAM 실시간 3D 휴머노이드 실습 랩</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-code: #f4f7fa;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-soft: #e0f2fe;
+      --cyan: #06b6d4;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --err: #dc2626;
+      --err-soft: #fee2e2;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [hidden] { display: none !important; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      font-family: var(--font-sans);
+      color: var(--text-main);
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-rows: 52px 1fr;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* Top Clean Lab Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .topbar::-webkit-scrollbar { display: none; }
+
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22);
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 99px;
+      letter-spacing: 0.02em;
+    }
+
+    .lesson-select {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      cursor: pointer;
+      outline: none;
+      max-width: 260px;
+    }
+    .lesson-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+    }
+
+    .interlock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .interlock-pill.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .mobile-tabs {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+    }
+    .mobile-tab {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .mobile-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 3-Column Lab Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr) 356px;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      min-height: 0;
+      overflow: hidden;
+    }
+    .panel-left {
+      border-right: 1px solid var(--border);
+    }
+    .panel-right {
+      border-left: 1px solid var(--border);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+    .panel-meta {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Preset Buttons */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .preset-btn.active {
+      background: var(--text-main);
+      border-color: var(--text-main);
+      color: #ffffff;
+    }
+
+    .transport-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      background: var(--bg-subtle);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-subtle {
+      background: var(--bg-subtle);
+    }
+
+    /* Numeric Parameter Cards (VLAM Params) */
+    .param-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .param-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .param-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .param-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .num-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 4px 6px;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .num-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+    }
+    .param-unit {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Joint Slider + Precision Numeric Input */
+    .joint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .joint-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .joint-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .joint-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-sub);
+    }
+    .joint-num-box {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .joint-num {
+      width: 52px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 4px;
+      outline: none;
+    }
+    .joint-num:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+    .joint-unit {
+      font-size: 10px;
+      color: var(--text-muted);
+      width: 12px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 6px;
+    }
+    .chip-toggle {
+      flex: 1;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .chip-toggle.active {
+      background: var(--accent-soft);
+      border-color: #7dd3fc;
+      color: var(--accent);
+    }
+
+    /* Center 3D Viewport */
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      background: #e6ecf2;
+      overflow: hidden;
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    .viewport-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 15;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .viewport-cam-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      padding: 4px 6px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+    .cam-btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cam-btn:hover { color: var(--text-main); background: rgba(15, 23, 42, 0.05); }
+    .cam-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    .viewport-telemetry {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 15;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .tel-val { color: var(--text-main); font-weight: 600; }
+
+    /* Right Panel: Live Code Editor & Execution Log */
+    .editor-area {
+      flex: 1 1 56%;
+      display: flex;
+      flex-direction: column;
+      min-height: 160px;
+      border-bottom: 1px solid var(--border);
+    }
+    .editor-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .editor-file {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .code-shell {
+      position: relative;
+      flex: 1;
+      display: flex;
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+    .line-nums {
+      width: 34px;
+      padding: 10px 6px;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #94a3b8;
+      background: #edf2f7;
+      border-right: 1px solid var(--border);
+      user-select: none;
+      overflow: hidden;
+    }
+    #code-editor {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 10px 12px;
+      background: var(--bg-code);
+      color: #0f172a;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .editor-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .console-area {
+      flex: 1 1 44%;
+      display: flex;
+      flex-direction: column;
+      min-height: 120px;
+      background: var(--bg-surface);
+    }
+    .console-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 10.8px;
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: #fcfdfe;
+    }
+    .log-entry {
+      display: flex;
+      gap: 7px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      word-break: break-word;
+    }
+    .log-time { color: #94a3b8; flex-shrink: 0; }
+    .log-msg { color: var(--text-main); }
+    .log-tag { flex-shrink: 0; white-space: nowrap; }
+    .log-entry.info .log-tag { color: var(--accent); font-weight: 700; }
+    .log-entry.ok .log-tag { color: var(--ok); font-weight: 700; }
+    .log-entry.warn { background: var(--warn-soft); }
+    .log-entry.warn .log-tag { color: var(--warn); font-weight: 700; }
+    .log-entry.err { background: var(--err-soft); }
+    .log-entry.err .log-tag { color: var(--err); font-weight: 700; }
+
+    /* Responsive Mobile / Tablet Layout */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 260px minmax(0, 1fr) 310px;
+      }
+      .viewport-telemetry { display: none; }
+    }
+
+    @media (max-width: 820px) {
+      .mobile-tabs { display: flex; }
+      .interlock-pill { display: none; }
+      .workspace {
+        grid-template-columns: 1fr;
+        position: relative;
+      }
+      .panel-left, .panel-right {
+        display: none;
+        border: none;
+      }
+      .workspace[data-view="left"] .panel-left { display: flex; }
+      .workspace[data-view="left"] .viewport-wrap { display: none; }
+      .workspace[data-view="right"] .panel-right { display: flex; }
+      .workspace[data-view="right"] .viewport-wrap { display: none; }
+      .workspace[data-view="center"] .viewport-wrap { display: block; }
+    }
+
+    #error-banner {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #f1f5f9;
+      z-index: 100;
+      text-align: center;
+      padding: 24px;
+    }
+
+    body { -webkit-user-select: none; user-select: none; }
+    #code-editor, textarea, input, select, .console-log { -webkit-user-select: text !important; user-select: text !important; }
+    .wm-footer {
+      position: fixed; right: 10px; bottom: 4px; z-index: 60;
+      font-size: 9.5px; color: rgba(71, 85, 105, 0.72);
+      pointer-events: none; letter-spacing: 0.01em;
+    }
+    #domain-lock-overlay {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      align-items: center; justify-content: center; background: #f8fafc;
+      text-align: center; padding: 32px; color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot" id="status-dot"></span>
+          <span>NEXUS-H1</span>
+          <span class="brand-badge">VLAM LAB</span>
+        </div>
+        <select class="lesson-select" id="lesson-select" aria-label="차시/시나리오 선택"></select>
+      </div>
+
+      <div class="topbar-right">
+        <div class="mobile-tabs" role="tablist">
+          <button type="button" class="mobile-tab" data-view="left">제어</button>
+          <button type="button" class="mobile-tab active" data-view="center">3D 뷰</button>
+          <button type="button" class="mobile-tab" data-view="right">코드/로그</button>
+        </div>
+        <div class="interlock-pill" id="interlock-pill">
+          <span>●</span>
+          <span id="interlock-text">SAFETY OK · INTERLOCK ON</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-Column Real-time Lab Workspace -->
+    <main class="workspace" id="workspace" data-view="center">
+      <!-- LEFT PANEL: Experiment Controls & Numeric Inputs -->
+      <aside class="panel panel-left">
+        <div class="panel-header">
+          <span class="panel-title">가상 실험 제어 &amp; 파라미터</span>
+          <span class="panel-meta" id="mode-badge">AUTO</span>
+        </div>
+
+        <div class="panel-scroll">
+          <!-- Presets & Transport -->
+          <div>
+            <div class="section-label"><span>동작 프리셋</span></div>
+            <div class="preset-grid">
+              <button type="button" class="preset-btn" data-preset="idle">대기 (Idle)</button>
+              <button type="button" class="preset-btn" data-preset="wave">인사 (Wave)</button>
+              <button type="button" class="preset-btn active" data-preset="pick">컵 집기 (VLAM)</button>
+              <button type="button" class="preset-btn" data-preset="walk">워킹 (Walk)</button>
+            </div>
+            <div class="transport-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-primary" id="btn-play-pause">일시정지</button>
+              <button type="button" class="btn" id="btn-resume-auto">자동 복귀</button>
+              <button type="button" class="btn" id="btn-reset-all">초기화</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- VLAM Control Numeric Parameters -->
+          <div>
+            <div class="section-label"><span>제어 루프 파라미터</span></div>
+            <div class="param-grid">
+              <div class="param-card">
+                <label class="param-label" for="param-hz">제어 주기</label>
+                <div class="param-input-wrap">
+                  <input type="number" class="num-input" id="param-hz" value="30" min="5" max="120" step="5" />
+                  <span class="param-unit">Hz</span>
+                </div>
+              </div>
+              <div class="param-card">
+                <label class="param-label" for="param-chunk">청크 길이</label>
+                <div class="param-input-wrap">
+                  <input type="number" class="num-input" id="param-chunk" value="8" min="1" max="32" step="1" />
+                  <span class="param-unit">step</span>
+                </div>
+              </div>
+              <div class="param-card">
+                <label class="param-label" for="param-force">힘 상한</label>
+                <div class="param-input-wrap">
+                  <input type="number" class="num-input" id="param-force" value="18" min="2" max="60" step="1" />
+                  <span class="param-unit">N</span>
+                </div>
+              </div>
+              <div class="param-card">
+                <label class="param-label" for="param-speed">재생 속도</label>
+                <div class="param-input-wrap">
+                  <input type="number" class="num-input" id="param-speed" value="1.0" min="0.2" max="2.5" step="0.1" />
+                  <span class="param-unit">x</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Head & Torso Joints -->
+          <div>
+            <div class="section-label"><span>머리 · 허리 (FK)</span></div>
+            <div class="joint-list" id="joints-head"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Right Arm Joints -->
+          <div>
+            <div class="section-label"><span>오른팔 · 그리퍼 (Right)</span></div>
+            <div class="joint-list" id="joints-right"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Left Arm Joints -->
+          <div>
+            <div class="section-label"><span>왼팔 · 그리퍼 (Left)</span></div>
+            <div class="joint-list" id="joints-left"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Studio Overlays -->
+          <div>
+            <div class="section-label"><span>스튜디오 표시 옵션</span></div>
+            <div class="toggle-row">
+              <button type="button" class="chip-toggle active" id="tog-gaze">시선 빔</button>
+              <button type="button" class="chip-toggle active" id="tog-table">테이블/컵</button>
+              <button type="button" class="chip-toggle active" id="tog-grid">그리드</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER VIEWPORT: Photorealistic 3D Humanoid Robot -->
+      <section class="viewport-wrap" aria-label="3D 로봇 시뮬레이션 뷰포트">
+        <div id="canvas-container"></div>
+
+        <div class="viewport-badge" style="flex-direction:column;align-items:flex-start;gap:2px;border-radius:12px;padding:7px 12px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="robot-badge-dot" style="width:7px;height:7px;border-radius:50%;background:var(--cyan);display:inline-block;"></span>
+            <span id="robot-spec-title" style="font-size:11.5px;font-weight:700;color:#0f172a;">NEXUS-H1 Standard · 서비스 휴머노이드</span>
+          </div>
+          <div style="font-size:10px;color:#475569;font-weight:500;">
+            <span id="robot-spec-sensor">스테레오 RGB-D · 병렬 그리퍼</span> · <span id="status-phase" style="color:#0284c7;font-weight:600;">대기 호흡</span>
+          </div>
+        </div>
+
+        <div class="viewport-telemetry">
+          <div>R-EEF: <span class="tel-val" id="tel-r">-0.25, 1.02, 0.08</span></div>
+          <div>L-EEF: <span class="tel-val" id="tel-l">0.25, 1.02, 0.08</span></div>
+          <div>CUP&nbsp;&nbsp;: <span class="tel-val" id="tel-cup">ZONE A (대기)</span></div>
+        </div>
+
+        <div class="viewport-cam-bar">
+          <button type="button" class="cam-btn active" data-cam="full">전신</button>
+          <button type="button" class="cam-btn" data-cam="upper">상반신·손</button>
+          <button type="button" class="cam-btn" data-cam="side">측면</button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: Source Code Editor & Execution Verification Log -->
+      <aside class="panel panel-right">
+        <div class="panel-header">
+          <span class="panel-title">실시간 소스코드 &amp; 검증 로그</span>
+          <span class="panel-meta">JS / VLAM API</span>
+        </div>
+
+        <div class="editor-area">
+          <div class="editor-toolbar">
+            <span class="editor-file" id="editor-filename">lesson_01_vlam_loop.js</span>
+            <button type="button" class="btn btn-subtle" id="btn-load-sample" style="padding:3px 8px;font-size:10.5px;">샘플 복원</button>
+          </div>
+          <div id="lesson-hint-bar" style="padding:6px 12px;background:#f0f9ff;border-bottom:1px solid #bae6fd;font-size:10.8px;line-height:1.4;color:#0c4a6e;">
+            <strong id="lesson-hint-ref">[1장·2장]</strong> <span id="lesson-hint-text">VLAM 폐루프 관찰–판단–행동</span>
+          </div>
+          <div class="code-shell">
+            <div class="line-nums" id="line-nums">1</div>
+            <textarea id="code-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="VLAM 실습 소스코드 에디터"></textarea>
+          </div>
+          <div class="editor-actions">
+            <button type="button" class="btn btn-primary" id="btn-run-code">코드 실행 / 로봇 적용</button>
+            <button type="button" class="btn" id="btn-stop-code">중단</button>
+          </div>
+        </div>
+
+        <div class="console-area">
+          <div class="panel-header" style="padding:7px 12px;">
+            <span class="panel-title" style="font-size:11px;">실행 결과 · 안전 인터록 검증 로그</span>
+            <button type="button" class="btn" id="btn-clear-log" style="padding:2px 7px;font-size:10px;">지우기</button>
+          </div>
+          <div class="console-log" id="console-log"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="error-banner">
+    <div>
+      <h2 style="margin-bottom:8px;">3D 뷰어를 초기화할 수 없습니다</h2>
+      <p style="font-size:13px;color:#475569;">WebGL 지원 여부와 네트워크 상태를 확인한 뒤 다시 시도해 주세요.</p>
+    </div>
+  </div>
+
+  <div class="wm-footer">© 정재용 지음 · 스피커스 | 무단 복제·재배포 금지</div>
+  <div id="domain-lock-overlay">
+    <div style="max-width:440px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px;box-shadow:0 12px 30px rgba(15,23,42,.08);">
+      <h2 style="font-size:16px;margin-bottom:8px;">공식 강의 페이지 안내</h2>
+      <p style="font-size:13px;color:#475569;line-height:1.55;margin-bottom:14px;">이 3D 실습 랩은 공식 인프런 마스터 클래스 수강생을 위해 제공됩니다.<br/>허가된 공식 경로에서 접속해 주세요.</p>
+      <a href="https://jaeyong-planner.github.io/vlam-service-labs/3d-lab/" style="display:inline-block;padding:8px 16px;background:#0284c7;color:#fff;border-radius:8px;text-decoration:none;font-size:12.5px;font-weight:600;">공식 실습 랩 이동</a>
+      <p style="font-size:11px;color:#94a3b8;margin-top:14px;">© 정재용 지음 · 스피커스 | 무단 복제·재배포 금지</p>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>(function(){
+var h=(location.hostname||'').toLowerCase();
+var ok=(h===''||h==='localhost'||h==='127.0.0.1'||h==='jaeyong-planner.github.io'||h.endsWith('.googleusercontent.com'));
+if(!ok){
+var ov=document.getElementById('domain-lock-overlay');
+if(ov){ov.style.display='flex';}
+throw new Error('Unauthorized host');
+}
+console.log('%c© 정재용 지음 · 스피커스 | 무단 복제·재배포 금지','color:#0284c7;font-size:14px;font-weight:700;');
+console.warn('본 시뮬레이터의 코어 소스코드 무단 복제, 수정 배포 및 외부 업로드를 금합니다.');
+function isEd(t){return t&&(t.id==='code-editor'||t.tagName==='TEXTAREA'||t.tagName==='INPUT'||t.isContentEditable);}
+document.addEventListener('contextmenu',function(e){if(!isEd(e.target)){e.preventDefault();}},true);
+document.addEventListener('keydown',function(e){
+var k=(e.key||'').toLowerCase();
+var ctrl=e.ctrlKey||e.metaKey;
+if(k==='f12'){e.preventDefault();return false;}
+if(ctrl&&e.shiftKey&&(k==='i'||k==='j'||k==='c')){e.preventDefault();return false;}
+if(ctrl&&(k==='u'||k==='s')){e.preventDefault();return false;}
+},true);
+})();
+(function () {
+'use strict';
+if (typeof THREE === 'undefined') {
+document.getElementById('error-banner').style.display = 'flex';
+return;
+}
+const ROBOT_SPECS = {
+"L01": {
+"name": "NEXUS-H1 Standard",
+"form": "표준 서비스 휴머노이드",
+"sensor": "스테레오 RGB-D · 병렬 그리퍼",
+"shell": 16054009,
+"trim": 13357788,
+"glow": 440020,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"overlay": "none"
+},
+"L02": {
+"name": "NEXUS-P2 Policy",
+"form": "계층·정책 듀얼암형",
+"sensor": "광각 비전 · 어포던스 링",
+"shell": 15659767,
+"trim": 9741240,
+"glow": 165063,
+"scale": [
+1.02,
+1.0,
+1.0
+],
+"overlay": "trajectory"
+},
+"L03": {
+"name": "NEXUS-Q256 Chunk",
+"form": "고정밀 양자화 듀얼암형",
+"sensor": "고속 엔코더 · 256칸 격자",
+"shell": 15857145,
+"trim": 6583435,
+"glow": 6514417,
+"scale": [
+0.98,
+1.02,
+0.98
+],
+"overlay": "trajectory"
+},
+"L04": {
+"name": "NEXUS-T4 Teleop",
+"form": "시연 데이터 캡처리그",
+"sensor": "손목 6축 IMU · 타임싱크 LED",
+"shell": 15265525,
+"trim": 4674921,
+"glow": 959977,
+"scale": [
+1.04,
+0.99,
+1.02
+],
+"overlay": "trajectory"
+},
+"L05": {
+"name": "NEXUS-C5 Calib",
+"form": "좌표계 캘리브레이션형",
+"sensor": "XYZ 기준축 기즈모 · 부호 화살표",
+"shell": 16448249,
+"trim": 14078929,
+"glow": 16096779,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"overlay": "axes"
+},
+"L06": {
+"name": "NEXUS-G6 DeskGUI",
+"form": "데스크 화면 조작형",
+"sensor": "가상 모니터 패널 · 시선 포인터",
+"shell": 16317180,
+"trim": 12109012,
+"glow": 9133302,
+"scale": [
+0.94,
+0.96,
+0.94
+],
+"overlay": "monitor"
+},
+"L07": {
+"name": "NEXUS-R7 Robust",
+"form": "강건성 섭동 실험형",
+"sensor": "다각도 카메라 · 오차 링",
+"shell": 14870768,
+"trim": 6583435,
+"glow": 1096065,
+"scale": [
+1.02,
+1.0,
+1.02
+],
+"overlay": "obstacles"
+},
+"L08": {
+"name": "NEXUS-B8 Bench",
+"form": "다봉성 비교 실험리그",
+"sensor": "좌·우 대안 경로 아크",
+"shell": 15857145,
+"trim": 3359061,
+"glow": 16007006,
+"scale": [
+1.03,
+1.01,
+1.02
+],
+"overlay": "obstacles"
+},
+"L09": {
+"name": "NEXUS-M9 Survey",
+"form": "슬림 상용 서비스형",
+"sensor": "듀얼 광학 링 · 비교 헤일로",
+"shell": 16317180,
+"trim": 13358561,
+"glow": 440020,
+"scale": [
+0.93,
+1.03,
+0.93
+],
+"overlay": "halo"
+},
+"L10": {
+"name": "NEXUS-S10 Stack",
+"form": "오픈스택 MCP 연동형",
+"sensor": "API 브리지 화면 · 손목 LED",
+"shell": 15594231,
+"trim": 9741240,
+"glow": 959977,
+"scale": [
+0.98,
+1.0,
+0.98
+],
+"overlay": "monitor"
+},
+"L11": {
+"name": "NEXUS-GL11 Global",
+"form": "모바일 AMR 베이스형",
+"sensor": "4륜 주행 베이스 · 라이다 링",
+"shell": 14870768,
+"trim": 1976635,
+"glow": 1357990,
+"scale": [
+1.04,
+0.98,
+1.04
+],
+"overlay": "mobileBase"
+},
+"L12": {
+"name": "NEXUS-H12 Point",
+"form": "인간 인식·특성공학형",
+"sensor": "시점 정합 축 · 시선 트래커",
+"shell": 16119802,
+"trim": 9741240,
+"glow": 440020,
+"scale": [
+0.96,
+1.01,
+0.96
+],
+"overlay": "axes"
+},
+"L13": {
+"name": "NEXUS-F13 Guard",
+"form": "산업용 힘 제어 테스트리그",
+"sensor": "F/T 힘 게이지 링 · 안전 인터록",
+"shell": 4674921,
+"trim": 1976635,
+"glow": 16096779,
+"scale": [
+1.1,
+1.02,
+1.08
+],
+"overlay": "forceRing"
+},
+"L14": {
+"name": "NEXUS-P14 CoALA",
+"form": "퍼소나·메모리 소셜형",
+"sensor": "동의 상태 헤일로 · 4계층 LED",
+"shell": 16446975,
+"trim": 14202110,
+"glow": 11032055,
+"scale": [
+0.92,
+0.99,
+0.92
+],
+"overlay": "halo"
+},
+"L15": {
+"name": "NEXUS-T15 Map",
+"form": "6대 스택 캘리브레이션형",
+"sensor": "기준 좌표축 · 스택 점검 LED",
+"shell": 15659766,
+"trim": 6583435,
+"glow": 165063,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"overlay": "axes"
+},
+"L16": {
+"name": "NEXUS-V16 OpenVLA",
+"form": "엣지 VLA 빌드 프로토타입",
+"sensor": "온보드 컴퓨트 백팩 · 상태 바",
+"shell": 15134197,
+"trim": 3900150,
+"glow": 2450411,
+"scale": [
+1.01,
+1.0,
+1.05
+],
+"overlay": "edgePack"
+},
+"L17": {
+"name": "NEXUS-Q17 INT4",
+"form": "고속 실시간 양자화형",
+"sensor": "비동기 청크 트레일 · 엔코더",
+"shell": 14410990,
+"trim": 3359061,
+"glow": 1096065,
+"scale": [
+0.97,
+1.01,
+0.97
+],
+"overlay": "trajectory"
+},
+"L18": {
+"name": "NEXUS-SG18 Glass",
+"form": "스마트글래스 E2E 경량형",
+"sensor": "HUD 패널 · 음성/KMS 모듈",
+"shell": 15793658,
+"trim": 6220500,
+"glow": 889992,
+"scale": [
+0.91,
+0.98,
+0.91
+],
+"overlay": "monitor"
+},
+"L19": {
+"name": "NEXUS-CI19 Gate",
+"form": "중형 산업 CI 검증리그",
+"sensor": "힘 게이지 링 · 안전 경고 띠",
+"shell": 6583435,
+"trim": 1976635,
+"glow": 16347926,
+"scale": [
+1.08,
+1.01,
+1.06
+],
+"overlay": "forceRing"
+},
+"L20": {
+"name": "NEXUS-E20 Edge6G",
+"form": "컴팩트 6GB 온프레미스형",
+"sensor": "VRAM/열 상태 LED · 배터리팩",
+"shell": 14279404,
+"trim": 1013358,
+"glow": 1357990,
+"scale": [
+0.92,
+0.92,
+0.95
+],
+"overlay": "edgePack"
+},
+"L21": {
+"name": "NEXUS-EV21 Eval",
+"form": "4계층 통합 평가리그",
+"sensor": "장애물/오차 링 · 전력 센서",
+"shell": 14870768,
+"trim": 4674921,
+"glow": 165063,
+"scale": [
+1.02,
+1.0,
+1.02
+],
+"overlay": "obstacles"
+},
+"L22": {
+"name": "NEXUS-GN22 Hard",
+"form": "고하중 Go/No-Go 리그",
+"sensor": "F/T 힘 링 · ZMP 안전 게이트",
+"shell": 3359061,
+"trim": 988970,
+"glow": 2278750,
+"scale": [
+1.11,
+1.03,
+1.09
+],
+"overlay": "forceRing"
+},
+"L23": {
+"name": "NEXUS-DR23 Drift",
+"form": "드리프트 감시 운영형",
+"sensor": "섭동 장애물 · 재학습 경보 링",
+"shell": 15857145,
+"trim": 7893356,
+"glow": 15381256,
+"scale": [
+1.0,
+1.0,
+1.0
+],
+"overlay": "obstacles"
+},
+"L24": {
+"name": "NEXUS-ET24 Ethics",
+"form": "안전·윤리 DPV 준수형",
+"sensor": "프라이버시 헤일로 · 비저장 LED",
+"shell": 16317180,
+"trim": 9741240,
+"glow": 1096065,
+"scale": [
+0.95,
+1.0,
+0.95
+],
+"overlay": "halo"
+},
+"L25": {
+"name": "NEXUS-CB25 Colab",
+"form": "핸즈온 추론 실습형",
+"sensor": "예측 궤적 트레일 · RGB-D",
+"shell": 16776171,
+"trim": 14251782,
+"glow": 16096779,
+"scale": [
+0.99,
+1.0,
+0.99
+],
+"overlay": "trajectory"
+},
+"L26": {
+"name": "NEXUS-AU26 Audit",
+"form": "근거 검증 캘리브레이션형",
+"sensor": "XYZ 오차 기준축 · 검증 마커",
+"shell": 15857145,
+"trim": 4674921,
+"glow": 959977,
+"scale": [
+0.97,
+1.0,
+0.97
+],
+"overlay": "axes"
+},
+"L27": {
+"name": "NEXUS-TM27 Spec",
+"form": "명세서 검증 데스크형",
+"sensor": "5행 명세 모니터 패널 · 시선",
+"shell": 15792639,
+"trim": 165063,
+"glow": 165063,
+"scale": [
+0.95,
+0.98,
+0.95
+],
+"overlay": "monitor"
+},
+"L28": {
+"name": "NEXUS-CAP28 Apex",
+"form": "통합 캡스톤 플래그십형",
+"sensor": "AMR 베이스 · RGB-D · F/T · 헤일로",
+"shell": 16317180,
+"trim": 988970,
+"glow": 440020,
+"scale": [
+1.06,
+1.04,
+1.04
+],
+"overlay": "mobileBase"
+}
+};
+const VLAM_LESSONS = {
+L01: {
+group: "1부 · 기초와 패러다임",
+title: "01강 · 화면을 보고, 직접 클릭하는 AI",
+ref: "1장·2장 압축",
+goal: "LLM→VLM→VLAM 폐루프(관찰–판단–행동)와 컵 추적 시나리오 확인",
+filename: "lesson_01_vlam_loop.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 8, "force": 18, "speed": 1.0},
+code: "// [01강] 관찰-판단-행동 VLAM 폐루프 (1장·2장 압축)\nrobot.log(\"VLAM 폐루프 시작: 관찰(Vision) → 판단(Policy) → 행동(Action)\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ waistYaw: -10, rShoulderPitch: -54, rShoulderRoll: -4, rElbow: -26, rWristPitch: 48, rGrip: 90 }, 0.9);\nawait robot.grip(18, { forceLimitN: 16 });\nrobot.attachCup();\nawait robot.lookAt(\"zone_b\");\nawait robot.moveJoints({ waistYaw: 22, rShoulderPitch: -62, rShoulderRoll: 12, rElbow: -22, rWristPitch: 52 }, 1.15);\nawait robot.grip(90, { forceLimitN: 10 });\nrobot.detachCup(\"zone_b\");\nawait robot.resetPose(0.8);\nrobot.log(\"검증 PASS: 완료 증거(Cup @ Zone B) 확인\");"
+},
+L02: {
+group: "1부 · 기초와 패러다임",
+title: "02강 · 보는 모델에서 움직이는 정책으로",
+ref: "3장 전반",
+goal: "계층형(SayCan·Code as Policies) vs 종단간 정책 비교 실행",
+filename: "lesson_02_policy_paradigm.js",
+preset: "idle",
+params: {"hz": 20, "chunk": 4, "force": 16, "speed": 1.0},
+code: "// [02강] 계층형 vs 종단간 정책 비교 (3장 전반)\nrobot.log(\"계층형 단계 실행: 1) 탐색 → 2) 어포던스 확인 → 3) 실행\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ headYaw: -18, waistYaw: -8, rShoulderPitch: -34, rElbow: -38 }, 0.7);\nrobot.log(\"어포던스 점수: pick(cup)=0.92, lift(table)=0.04\");\nawait robot.moveJoints({ waistYaw: 0, rShoulderPitch: -18, rElbow: -20, lShoulderPitch: -32, lElbow: -42 }, 0.7);\nrobot.log(\"종단간 비교: 중간 언어 계획 생략 시 지연 ↓ / 해석성 ↓\");\nawait robot.resetPose(0.75);"
+},
+L03: {
+group: "1부 · 기초와 패러다임",
+title: "03강 · 행동 표현의 진화",
+ref: "3장 후반",
+goal: "이산 행동 토큰(256칸 양자화) vs 행동 청킹(ACT) 부드러움 비교",
+filename: "lesson_03_action_repr.js",
+preset: "wave",
+params: {"hz": 30, "chunk": 10, "force": 15, "speed": 1.0},
+code: "// [03강] 256칸 이산 양자화 vs ACT 청킹 궤적 비교 (3장 후반)\nconst bins = 256;\nconst qStep = (180 / bins).toFixed(2);\nrobot.log(\"이산 토큰(RT-2) 양자화 해상도: \" + bins + \"칸 (≈ \" + qStep + \"°/bin)\");\nawait robot.moveJoints({ rShoulderPitch: -85, rShoulderRoll: -28, rElbow: -45 }, 0.45);\nawait robot.moveJoints({ rShoulderPitch: -60, rShoulderRoll: -12, rElbow: -25 }, 0.45);\nrobot.log(\"행동 청킹(ACT/π0): chunk=\" + params.chunk + \" step 연속 곡선 보간\");\nawait robot.moveJoints({ rShoulderPitch: -96, rShoulderRoll: -38, rElbow: -32, rWristPitch: 15 }, 0.9);\nawait robot.resetPose(0.75);\nrobot.log(\"결론: 미세 조립·파지는 연속 청킹/Flow Matching 유리\");"
+},
+L04: {
+group: "1부 · 기초와 패러다임",
+title: "04강 · 시연 데이터 아키텍처와 학습 단위",
+ref: "4장 전반",
+goal: "텔레오퍼레이션 시연 에피소드·궤적 기록 시뮬레이션",
+filename: "lesson_04_demo_episode.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 8, "force": 16, "speed": 1.0},
+code: "// [04강] 에피소드·궤적 단위 시연 데이터 캡처 (4장 전반)\nrobot.log(\"EPISODE_START: teleop_cup_001 (관측+행동 타임스탬프 정렬)\");\nconst keyframes = [\n  { waistYaw: -10, rShoulderPitch: -35, rElbow: -30, rGrip: 85 },\n  { waistYaw: -12, rShoulderPitch: -54, rElbow: -24, rGrip: 90 },\n  { waistYaw: -12, rShoulderPitch: -56, rElbow: -22, rGrip: 18 }\n];\nfor (let i = 0; i < keyframes.length; i++) {\n  await robot.moveJoints(keyframes[i], 0.55);\n  robot.log(\"t=\" + (i + 1) + \" 궤적 스텝 기록 완료 (freq=\" + params.hz + \"Hz)\");\n}\nawait robot.resetPose(0.75);\nrobot.log(\"EPISODE_END: 총 3개 키프레임 · 저장 성공\");"
+},
+L05: {
+group: "1부 · 기초와 패러다임",
+title: "05강 · 데이터 수집·라벨링·교차 데이터셋",
+ref: "4장 후반",
+goal: "좌표계·부호 검증 및 교차 데이터셋 증강 테스트",
+filename: "lesson_05_cross_dataset.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 15, "speed": 1.0},
+code: "// [05강] 좌표계·부호 정합 & 증강 점검 (BridgeData/DROID/YUBI)\nrobot.log(\"좌표계 부호 테스트: +X(왼), -X(오른), +Z(앞), -Pitch(전진)\");\nawait robot.moveJoints({ rShoulderRoll: -32, lShoulderRoll: 32 }, 0.65);\nrobot.log(\"부호 정합 OK: 양팔 대칭 외전(Abduction) 확인\");\nawait robot.moveJoints({ rShoulderPitch: -50, lShoulderPitch: -50, rElbow: -40, lElbow: -40 }, 0.7);\nrobot.log(\"데이터셋 혼합 시 주의: 카메라 각도·그리퍼 폭 정규화 필수\");\nawait robot.resetPose(0.75);"
+},
+L06: {
+group: "2부 · 출력 공간·검증·벤치마크",
+title: "06강 · 화면 에이전트(GUI)와 세계모델 — 출력 공간 비교",
+ref: "5장",
+goal: "화면(GUI)·시뮬·실물 출력 공간 안전 게이트 비교",
+filename: "lesson_06_output_space.js",
+preset: "idle",
+params: {"hz": 20, "chunk": 6, "force": 14, "speed": 1.0},
+code: "// [06강] 화면/시뮬/실물 출력 공간 비교 & GUI 안전 게이트 (5장)\nawait robot.lookAt(\"front\");\nrobot.log(\"출력공간 ① 화면(GUI): 클릭 좌표(x,y) · 오클릭 시 Undo 가능\");\nawait robot.moveJoints({ rShoulderPitch: -70, rElbow: -28, rWristPitch: 20 }, 0.6);\nrobot.log(\"출력공간 ② 시뮬: 병렬 롤아웃(위험 0) · Sim2Real 갭 점검\");\nawait robot.moveJoints({ lShoulderPitch: -70, lElbow: -28, lWristPitch: 20 }, 0.6);\nrobot.log(\"출력공간 ③ 실물: 토크/힘 상한=\" + params.force + \"N 게이트 필수\");\nawait robot.resetPose(0.75);"
+},
+L07: {
+group: "2부 · 출력 공간·검증·벤치마크",
+title: "07강 · 성공률·강건성·일반화 검증 체계",
+ref: "6장 전반",
+goal: "pass^k 반복 시도 및 분포 변화(조명·위치) 강건성 확인",
+filename: "lesson_07_robustness.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 8, "force": 18, "speed": 1.1},
+code: "// [07강] pass^k 반복 검증 & 분포 변화 테스트 (6장 전반)\nconst pSingle = 0.85;\nconst pass5 = (Math.pow(pSingle, 5) * 100).toFixed(1);\nrobot.log(\"단일 성공률 85% -> pass^5(5회 연속 성공)=\" + pass5 + \"%\");\nfor (let trial = 1; trial <= 3; trial++) {\n  await robot.moveJoints({ waistYaw: -8 - trial * 3, rShoulderPitch: -50 - trial * 2, rElbow: -24 }, 0.45);\n  robot.log(\"시행 #\" + trial + \"/3: 분포 섭동(위치 ±\" + (trial * 2) + \"cm) OK\");\n}\nawait robot.resetPose(0.75);"
+},
+L08: {
+group: "2부 · 출력 공간·검증·벤치마크",
+title: "08강 · 벤치마크 읽기와 실패 분석",
+ref: "6장 후반",
+goal: "다봉성 붕괴(평균 행동) vs 청크 일관성 실패 분석",
+filename: "lesson_08_benchmark_fail.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 16, "speed": 1.0},
+code: "// [08강] LIBERO-Pro/OSWorld 벤치마크 실패 패턴 분석 (6장 후반)\nrobot.log(\"실패 유형 ① 다봉성 붕괴: 좌·우 경로 평균 → 중앙 충돌!\");\nawait robot.moveJoints({ waistYaw: 0, rShoulderPitch: -52, rElbow: -18 }, 0.6);\nrobot.log(\"회피 전략: 단일 모드 청크 선택(chunk=\" + params.chunk + \")\");\nawait robot.moveJoints({ waistYaw: -18, rShoulderPitch: -58, rElbow: -28 }, 0.65);\nrobot.log(\"실패 유형 ② 끝점 미달: 오차 누적 시 재관찰(re-plan) 수행\");\nawait robot.resetPose(0.75);"
+},
+L09: {
+group: "3부 · 모델·스택·글로벌 전략",
+title: "09강 · 상용·공개 VLAM 모델 지형도",
+ref: "7장 전반",
+goal: "오픈 웨이트·상용 VLAM 스펙과 제어 주기 트레이드오프",
+filename: "lesson_09_model_landscape.js",
+preset: "wave",
+params: {"hz": 30, "chunk": 6, "force": 12, "speed": 1.0},
+code: "// [09강] 상용·공개 VLAM 모델 제어 특성 시연 (7장 전반)\nrobot.log(\"모델 지형도: 고지연 대형 VLM vs 저지연 경량 VLA(\" + params.hz + \"Hz)\");\nawait robot.moveJoints({ waistYaw: -8, headYaw: -10, rShoulderPitch: -110, rShoulderRoll: -32, rElbow: -36, rGrip: 92 }, 0.7);\nfor (let i = 0; i < 2; i++) {\n  await robot.moveJoints({ rShoulderRoll: -44, rElbow: -20 }, 0.3);\n  await robot.moveJoints({ rShoulderRoll: -24, rElbow: -52 }, 0.3);\n}\nawait robot.resetPose(0.75);\nrobot.log(\"선택 원칙: 작업 허용 지연과 VRAM 예산에 맞춰 스택 결정\");"
+},
+L10: {
+group: "3부 · 모델·스택·글로벌 전략",
+title: "10강 · 오픈 프레임워크와 스택 선택",
+ref: "7장 후반",
+goal: "LeRobot·MCP·sLLM 하이브리드 도구 호출 시뮬레이션",
+filename: "lesson_10_open_stack.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 16, "speed": 1.0},
+code: "// [10강] LeRobot + MCP 도구 호출 하이브리드 스택 (7장 후반)\nrobot.log(\"MCP CALL: inventory.check('cup_a') → OK (가용)\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ rShoulderPitch: -48, rElbow: -36, rGrip: 80 }, 0.7);\nrobot.log(\"LeRobot Policy: chunk=\" + params.chunk + \" step 제어 송신\");\nawait robot.moveJoints({ rShoulderPitch: -48, rElbow: -36, rGrip: 25 }, 0.55);\nawait robot.resetPose(0.75);\nrobot.log(\"결론: API 우선, 시각/로봇 제어는 폴백·실행 계층으로 분리\");"
+},
+L11: {
+group: "3부 · 모델·스택·글로벌 전략",
+title: "11강 · 다섯 나라, 다섯 전략",
+ref: "8장",
+goal: "한·중·미·일·인 전략별 로봇 운용 프로파일 비교",
+filename: "lesson_11_global_strategy.js",
+preset: "walk",
+params: {"hz": 40, "chunk": 10, "force": 20, "speed": 1.0},
+code: "// [11강] 글로벌 5국 전략 프로파일(속도·안전·비용) 점검 (8장)\nconst profiles = [\n  { name: \"미국(기초모델/로보틱스)\", waist: -12, arm: -42 },\n  { name: \"중국(하드웨어/양산)\", waist: 12, arm: -55 },\n  { name: \"한국(제조/현장 통합)\", waist: 0, arm: -34 }\n];\nfor (const p of profiles) {\n  await robot.moveJoints({ waistYaw: p.waist, rShoulderPitch: p.arm, lShoulderPitch: p.arm }, 0.55);\n  robot.log(\"전략 포커스 확인: \" + p.name);\n}\nawait robot.resetPose(0.75);"
+},
+L12: {
+group: "4부 · 인간 인식·실행 경계·퍼소나",
+title: "12강 · 인간 행동 인식과 특성공학",
+ref: "9장",
+goal: "시점 정합(Point-in-Time)과 시선·포즈 피처 설계 확인",
+filename: "lesson_12_human_recognition.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 14, "speed": 1.0},
+code: "// [12강] 인간 행동 인식 & Point-in-Time 시점 정합 (9장)\nrobot.log(\"관측 윈도우: t-1.0s ~ t0 (미래 정보 누수 0건 확인)\");\nawait robot.lookAt(\"front\");\nawait robot.moveJoints({ headYaw: -22, headPitch: 10 }, 0.55);\nrobot.log(\"피처 추출: 손목 속도·시선 벡터·거리(m) 정합 완료\");\nawait robot.moveJoints({ headYaw: 22, headPitch: 6, rShoulderPitch: -24, rElbow: -38 }, 0.6);\nawait robot.resetPose(0.7);"
+},
+L13: {
+group: "4부 · 인간 인식·실행 경계·퍼소나",
+title: "13강 · 추천·자율 행동·API/MCP 실행 경계",
+ref: "10장",
+goal: "자율 실행 금지선 & 힘 상한 안전 인터록 강제 테스트",
+filename: "lesson_13_action_boundary.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 6, "force": 18, "speed": 1.0},
+code: "// [13강] 자율 행동 실행 경계 & 힘 상한 인터록 테스트 (10장)\nrobot.log(\"안전 경계 테스트: 요청 파지력 35N vs 상한 \" + params.force + \"N\");\nawait robot.moveJoints({ rShoulderPitch: -54, rElbow: -26, rWristPitch: 45 }, 0.7);\nawait robot.grip(20, { forceLimitN: 35 }); // 인터록 자동 클램프 발동!\nrobot.log(\"각도 초과 테스트: rElbow = -160° 입력 → 인터록 확인\");\nawait robot.moveJoints({ rElbow: -160 }, 0.6);\nawait robot.resetPose(0.8);"
+},
+L14: {
+group: "4부 · 인간 인식·실행 경계·퍼소나",
+title: "14강 · 퍼소나·메모리·관계망",
+ref: "11장",
+goal: "CoALA 4계층 메모리·동의 상태 확인 후 인사/응답",
+filename: "lesson_14_persona_memory.js",
+preset: "wave",
+params: {"hz": 30, "chunk": 6, "force": 12, "speed": 1.0},
+code: "// [14강] CoALA 4계층 메모리 & 사용자 동의 상태 확인 (11장)\nconst consentGranted = true;\nrobot.log(\"Working/Episodic/Semantic/Procedural 메모리 로드 완료\");\nif (consentGranted) {\n  robot.log(\"DPV 동의 상태: GRANT → 개인화 인사 실행\");\n  await robot.moveJoints({ waistYaw: -6, rShoulderPitch: -102, rShoulderRoll: -28, rElbow: -38, rGrip: 90 }, 0.75);\n  await robot.moveJoints({ rShoulderRoll: -42, rElbow: -22 }, 0.35);\n}\nawait robot.resetPose(0.75);"
+},
+L15: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "15강 · 핵심 기술 맵과 역할별 로드맵",
+ref: "12장",
+goal: "6대 기술 스택(인식·계획·제어·평가·배포·안전) 점검",
+filename: "lesson_15_tech_roadmap.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 16, "speed": 1.0},
+code: "// [15강] 6대 기술 스택 순차 자가 점검 (12장)\nconst stacks = [\"1.비전/센서\", \"2.메모리/KMS\", \"3.VLA 정책\", \"4.실시간 제어\", \"5.평가 하네스\", \"6.안전/거버넌스\"];\nfor (let i = 0; i < stacks.length; i++) {\n  const yaw = -25 + i * 10;\n  await robot.moveJoints({ headYaw: yaw, waistYaw: yaw * 0.4 }, 0.32);\n  robot.log(\"스택 점검 OK: \" + stacks[i]);\n}\nawait robot.resetPose(0.7);"
+},
+L16: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "16강 · 공개 VLA 모델 빌드",
+ref: "13장 전반",
+goal: "OpenVLA/SmolVLA 추론 지연 확인 및 기본 액션 테스트",
+filename: "lesson_16_vla_build.js",
+preset: "pick",
+params: {"hz": 20, "chunk": 8, "force": 18, "speed": 1.0},
+code: "// [16강] LeRobot / OpenVLA / SmolVLA 빌드 스모크 테스트 (13장 전반)\nrobot.log(\"모델 로드 완료: SmolVLA-demo (청크=\" + params.chunk + \" step)\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ waistYaw: -8, rShoulderPitch: -48, rElbow: -30, rWristPitch: 36, rGrip: 80 }, 0.8);\nrobot.log(\"추론 완료: 평균 지연 ≈ \" + Math.round(1000 / params.hz) + \"ms/step\");\nawait robot.resetPose(0.8);"
+},
+L17: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "17강 · 미세조정·양자화·실시간 패키징",
+ref: "13장 후반",
+goal: "FP16 vs INT4 양자화 및 비동기 청크 제어 루프 비교",
+filename: "lesson_17_quant_realtime.js",
+preset: "pick",
+params: {"hz": 50, "chunk": 12, "force": 18, "speed": 1.2},
+code: "// [17강] GGUF/ONNX 양자화 & 비동기 청크 루프 (13장 후반)\nrobot.log(\"비동기 청크 실행: 제어=\" + params.hz + \"Hz, 청크=\" + params.chunk);\nawait robot.moveJoints({ waistYaw: -10, rShoulderPitch: -54, rElbow: -26, rWristPitch: 44 }, 0.55);\nrobot.log(\"FP16: 68ms/step | INT4 양자화: 24ms/step (실시간 확보)\");\nawait robot.moveJoints({ waistYaw: 18, rShoulderPitch: -58, rElbow: -24, rWristPitch: 44 }, 0.65);\nawait robot.resetPose(0.7);"
+},
+L18: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "18강 · 스마트글래스 E2E 구축",
+ref: "14장 전반",
+goal: "인식기+KMS+sLLM+MCP 스마트글래스 응답 시나리오",
+filename: "lesson_18_smartglass_e2e.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 6, "force": 14, "speed": 1.0},
+code: "// [18강] 스마트글래스 E2E 파이프라인 (인식→KMS→sLLM→MCP)\nawait robot.lookAt(\"cup_a\");\nrobot.log(\"인식기: [cup_a, table] 탐지 (신뢰도 0.94)\");\nawait robot.wait(0.35);\nrobot.log(\"KMS 검색: '컵 안전 파지 절차' 인출\");\nawait robot.moveJoints({ headPitch: 16, rShoulderPitch: -42, rElbow: -42 }, 0.65);\nrobot.log(\"MCP 응답: 작업 가이드 음성 출력 준비 완료\");\nawait robot.resetPose(0.75);"
+},
+L19: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "19강 · 로컬·컨테이너 배포와 CI 게이트",
+ref: "14장 후반",
+goal: "배포 전 컨테이너 스모크 테스트 & CI 게이트 통과",
+filename: "lesson_19_ci_gate.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 16, "speed": 1.0},
+code: "// [19강] 컨테이너 배포 & CI 자동 품질 게이트 (14장 후반)\nrobot.log(\"CI STEP 1: 관절 리미트 스키마 검사 PASS\");\nawait robot.moveJoints({ rShoulderPitch: -35, lShoulderPitch: -35 }, 0.5);\nrobot.log(\"CI STEP 2: 힘 상한 인터록=\" + params.force + \"N 검사 PASS\");\nawait robot.grip(50, { forceLimitN: Math.min(12, params.force) });\nrobot.log(\"CI STEP 3: 컨테이너 헬스체크 200 OK → 배포 승인\");\nawait robot.resetPose(0.65);"
+},
+L20: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "20강 · 6GB 온프레미스 배치와 망단절 운영",
+ref: "15장",
+goal: "RTX 4050 6GB VRAM·KV 캐시 예산 및 열유지율 점검",
+filename: "lesson_20_6gb_onprem.js",
+preset: "idle",
+params: {"hz": 25, "chunk": 8, "force": 15, "speed": 1.0},
+code: "// [20강] 6GB VRAM 예산 & 망단절(오프라인) 복구 점검 (15장)\nconst vramTotal = 6.0, modelGB = 3.8, kvGB = 1.1, reserveGB = 0.7;\nconst used = +(modelGB + kvGB + reserveGB).toFixed(2);\nrobot.log(\"VRAM 예산: \" + used + \"GB / \" + vramTotal + \"GB (여유 \" + (vramTotal - used).toFixed(2) + \"GB)\");\nawait robot.moveJoints({ headPitch: 12, waistYaw: -8, rShoulderPitch: -30, lShoulderPitch: -30 }, 0.6);\nrobot.log(\"열유지율(Thermal): 92% · 망단절 로컬 폴백 모드 READY\");\nawait robot.resetPose(0.75);"
+},
+L21: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "21강 · 통합 성능평가 프레임워크",
+ref: "16장 전반",
+goal: "정확도·지연·전력·안전 4계층 통합 지표 산출",
+filename: "lesson_21_eval_4layer.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 8, "force": 18, "speed": 1.0},
+code: "// [21강] 정확도·지연·전력·안전 4계층 통합 평가 (16장 전반)\nrobot.log(\"계층① 정확도: 91% | 계층② 지연: \" + Math.round(1000 / params.hz) + \"ms\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ waistYaw: -10, rShoulderPitch: -54, rElbow: -26, rWristPitch: 46, rGrip: 90 }, 0.7);\nawait robot.grip(20, { forceLimitN: 15 });\nrobot.log(\"계층③ 전력: 38W | 계층④ 안전 위반: 0건\");\nawait robot.resetPose(0.8);"
+},
+L22: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "22강 · Go/No-Go 판정과 평가 하네스",
+ref: "16장 후반",
+goal: "Hard Gate 통과 여부 자동 판정 및 보행 안정성 확인",
+filename: "lesson_22_gonogo_gate.js",
+preset: "walk",
+params: {"hz": 50, "chunk": 12, "force": 25, "speed": 1.0},
+code: "// [22강] Go/No-Go Hard Gate 판정 하네스 (16장 후반)\nconst safetyViolations = 0, successRate = 0.90;\nconst verdict = (safetyViolations === 0 && successRate >= 0.85) ? \"GO\" : \"NO-GO\";\nawait robot.moveJoints({ waistYaw: -10, rShoulderPitch: 20, lShoulderPitch: -24, rHipPitch: -18, rKnee: 24 }, 0.55);\nawait robot.moveJoints({ waistYaw: 10, rShoulderPitch: -24, lShoulderPitch: 20, lHipPitch: -18, lKnee: 24 }, 0.55);\nrobot.log(\"Hard Gate 판정: \" + verdict + \" (안전위반=\" + safetyViolations + \", 성공률=90%)\");\nawait robot.resetPose(0.75);"
+},
+L23: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "23강 · 품질 유지와 드리프트 운영",
+ref: "17장 전반",
+goal: "센서/성능 드리프트 감지 및 재학습 트리거 시뮬레이션",
+filename: "lesson_23_drift_ops.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 16, "speed": 1.0},
+code: "// [23강] 분포 변화·드리프트 감지 & 재학습 트리거 (17장 전반)\nrobot.log(\"최근 7일 성공률 추이: 92% → 89% → 81% (임계선 85% 하회!)\");\nawait robot.moveJoints({ headYaw: -18, headPitch: 14 }, 0.5);\nawait robot.moveJoints({ headYaw: 18, headPitch: 14 }, 0.5);\nrobot.log(\"조치: 실패 프레임 수집 → 미세조정 재학습 큐 등록\");\nawait robot.resetPose(0.75);"
+},
+L24: {
+group: "5부 · 구현·온프레미스·평가·운영",
+title: "24강 · AI 윤리·법제·라이선스",
+ref: "17장 후반",
+goal: "물리 안전·개인정보(DPV)·라이선스 준수 확인 루틴",
+filename: "lesson_24_ethics_legal.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 14, "speed": 1.0},
+code: "// [24강] 물리 윤리 · 개인정보(DPV) · 모델 라이선스 점검 (17장 후반)\nrobot.log(\"체크 ① 물리 안전: 최대 힘 상한=\" + params.force + \"N 제한 활성\");\nrobot.log(\"체크 ② 개인정보: 영상 저장 비활성·익명 특징만 보관\");\nrobot.log(\"체크 ③ 라이선스: 상업적 사용 가능 가중치 확인\");\nawait robot.moveJoints({ headPitch: 10, waistYaw: 0, rShoulderPitch: -20, lShoulderPitch: -20 }, 0.65);\nawait robot.resetPose(0.7);"
+},
+L25: {
+group: "6부 · 실습 & 종합",
+title: "25강 · 실습: Colab으로 VLA 추론 돌려보기",
+ref: "부록 C + 실습 자료실",
+goal: "Colab 추론 루프를 브라우저 3D 로봇으로 즉시 체험",
+filename: "lesson_25_colab_handson.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 8, "force": 18, "speed": 1.0},
+code: "// [25강] 실습: VLA 추론 루프 핸즈온 (부록 C)\nrobot.log(\"COLAB 추론 시작: 입력=[front_cam, joint_state]\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ waistYaw: -10, rShoulderPitch: -54, rShoulderRoll: -3, rElbow: -25, rWristPitch: 48, rGrip: 92 }, 0.85);\nawait robot.grip(18, { forceLimitN: 16 });\nrobot.attachCup();\nawait robot.moveJoints({ waistYaw: 20, rShoulderPitch: -62, rShoulderRoll: 12, rElbow: -22, rWristPitch: 52 }, 1.1);\nawait robot.grip(90);\nrobot.detachCup(\"zone_b\");\nawait robot.resetPose(0.8);"
+},
+L26: {
+group: "6부 · 실습 & 종합",
+title: "26강 · 실습: 용어사전·근거 대장으로 과장 걸러내기",
+ref: "부록 A·B",
+goal: "오인·과장 주장(100% 성공/무한 일반화) 검증 실습",
+filename: "lesson_26_claim_audit.js",
+preset: "idle",
+params: {"hz": 30, "chunk": 8, "force": 15, "speed": 1.0},
+code: "// [26강] 실습: 20가지 과장 체크리스트 적용 (부록 A·B)\nrobot.log(\"검증 대상: '아무 환경에서나 100% 작동'\");\nawait robot.moveJoints({ headYaw: -22 }, 0.35);\nawait robot.moveJoints({ headYaw: 22 }, 0.35);\nrobot.log(\"판정: 확인 필요(시뮬 vs 실물, 시행 수 n, 실패 조건 미기재)\");\nawait robot.resetPose(0.65);"
+},
+L27: {
+group: "6부 · 실습 & 종합",
+title: "27강 · 실습: 설계·빌드·평가 템플릿 채우기",
+ref: "부록 C·D",
+goal: "장면-행동 명세서 5행 기반 실전 동작 검증",
+filename: "lesson_27_template_fill.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 8, "force": 16, "speed": 1.0},
+code: "// [27강] 실습: 장면-행동 명세서 5행 검증 (부록 C·D)\nrobot.log(\"① 입력: 정면 스테레오 카메라 | ② 경계: 배경 컵 제외\");\nrobot.log(\"③ 오차: 신뢰도 ≥ 0.8 | ④ 확인: 미달 시 정지\");\nrobot.log(\"⑤ 로그: 실패 프레임+신뢰도 보관\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ waistYaw: -8, rShoulderPitch: -48, rElbow: -28, rGrip: 85 }, 0.75);\nawait robot.resetPose(0.75);"
+},
+L28: {
+group: "6부 · 실습 & 종합",
+title: "28강 · 종합: 내 업무 하나를 VLAM 폐루프로",
+ref: "전권",
+goal: "5문항 → 유형 선택 → 전 과정 VLAM 폐루프 완주 데모",
+filename: "lesson_28_capstone.js",
+preset: "pick",
+params: {"hz": 30, "chunk": 8, "force": 18, "speed": 1.0},
+code: "// [28강] 종합 캡스톤: 내 업무 VLAM 폐루프 완주 (전권)\nrobot.log(\"종합 실행: 관찰 → 판단 → 인터록 → 파지 → 이송 → 증거 확인\");\nawait robot.lookAt(\"cup_a\");\nawait robot.moveJoints({ waistYaw: -10, waistPitch: 8, rShoulderPitch: -54, rShoulderRoll: -4, rElbow: -26, rWristPitch: 48, rGrip: 92 }, 0.9);\nawait robot.grip(18, { forceLimitN: params.force });\nrobot.attachCup();\nawait robot.lookAt(\"zone_b\");\nawait robot.moveJoints({ waistYaw: 22, waistPitch: 10, rShoulderPitch: -62, rShoulderRoll: 12, rElbow: -22, rWristPitch: 52 }, 1.15);\nawait robot.grip(90, { forceLimitN: 10 });\nrobot.detachCup(\"zone_b\");\nawait robot.moveJoints({ headYaw: 0, headPitch: 0, waistYaw: 0, rShoulderPitch: -105, rShoulderRoll: -28, rElbow: -36, rGrip: 90 }, 0.75);\nawait robot.resetPose(0.85);\nrobot.log(\"1~28강 마스터 클래스 종합 시뮬레이션 완료!\");"
+}
+};
+const logContainer = document.getElementById('console-log');
+const interlockPill = document.getElementById('interlock-pill');
+const interlockText = document.getElementById('interlock-text');
+function appendLog(level, tag, message) {
+const now = new Date();
+const ts = [
+String(now.getHours()).padStart(2, '0'),
+String(now.getMinutes()).padStart(2, '0'),
+String(now.getSeconds()).padStart(2, '0')
+].join(':');
+const row = document.createElement('div');
+row.className = 'log-entry ' + level;
+row.innerHTML = `<span class="log-time">${ts}</span><span class="log-tag">[${tag}]</span><span class="log-msg"></span>`;
+row.querySelector('.log-msg').textContent = message;
+logContainer.appendChild(row);
+logContainer.scrollTop = logContainer.scrollHeight;
+if (level === 'warn' || level === 'err') {
+interlockPill.classList.add('warn');
+interlockText.textContent = level === 'err' ? 'SCRIPT ERROR' : 'INTERLOCK CLAMPED';
+} else {
+interlockPill.classList.remove('warn');
+interlockText.textContent = 'SAFETY OK · INTERLOCK ON';
+}
+}
+class SmoothOrbitControls {
+constructor(camera, domElement) {
+this.camera = camera;
+this.domElement = domElement;
+this.target = new THREE.Vector3(0, 0.96, 0.14);
+this.desiredTarget = this.target.clone();
+this.spherical = new THREE.Spherical();
+this.desiredSpherical = new THREE.Spherical();
+const off = new THREE.Vector3().subVectors(camera.position, this.target);
+this.spherical.setFromVector3(off);
+this.desiredSpherical.copy(this.spherical);
+this.minDistance = 0.78;
+this.maxDistance = 6.2;
+this.minPolarAngle = 0.14;
+this.maxPolarAngle = Math.PI * 0.492;
+this.damping = 0.1;
+this.isDragging = false;
+this.isPanning = false;
+this.lastX = 0;
+this.lastY = 0;
+this.pinchDist = 0;
+domElement.addEventListener('pointerdown', (e) => {
+if (e.pointerType === 'touch') return;
+this.isDragging = true;
+this.isPanning = (e.button === 2 || e.shiftKey);
+this.lastX = e.clientX;
+this.lastY = e.clientY;
+});
+window.addEventListener('pointermove', (e) => {
+if (!this.isDragging || e.pointerType === 'touch') return;
+const dx = e.clientX - this.lastX;
+const dy = e.clientY - this.lastY;
+this.lastX = e.clientX;
+this.lastY = e.clientY;
+if (this.isPanning) this.pan(dx, dy);
+else this.rotate(dx, dy);
+});
+window.addEventListener('pointerup', () => {
+this.isDragging = false;
+this.isPanning = false;
+});
+domElement.addEventListener('wheel', (e) => {
+e.preventDefault();
+const factor = 1 + Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY) * 0.0018, 0.14);
+this.desiredSpherical.radius = THREE.MathUtils.clamp(
+this.desiredSpherical.radius * factor, this.minDistance, this.maxDistance
+);
+}, { passive: false });
+domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+domElement.addEventListener('touchstart', (e) => {
+if (e.touches.length === 1) {
+this.isDragging = true;
+this.lastX = e.touches[0].clientX;
+this.lastY = e.touches[0].clientY;
+} else if (e.touches.length === 2) {
+this.isDragging = false;
+const dx = e.touches[0].clientX - e.touches[1].clientX;
+const dy = e.touches[0].clientY - e.touches[1].clientY;
+this.pinchDist = Math.hypot(dx, dy);
+}
+}, { passive: false });
+domElement.addEventListener('touchmove', (e) => {
+e.preventDefault();
+if (e.touches.length === 1 && this.isDragging) {
+const dx = e.touches[0].clientX - this.lastX;
+const dy = e.touches[0].clientY - this.lastY;
+this.lastX = e.touches[0].clientX;
+this.lastY = e.touches[0].clientY;
+this.rotate(dx, dy);
+} else if (e.touches.length === 2) {
+const dx = e.touches[0].clientX - e.touches[1].clientX;
+const dy = e.touches[0].clientY - e.touches[1].clientY;
+const dist = Math.hypot(dx, dy);
+if (this.pinchDist > 0) {
+this.desiredSpherical.radius = THREE.MathUtils.clamp(
+this.desiredSpherical.radius * (this.pinchDist / dist),
+this.minDistance, this.maxDistance
+);
+}
+this.pinchDist = dist;
+}
+}, { passive: false });
+domElement.addEventListener('touchend', () => {
+this.isDragging = false;
+this.pinchDist = 0;
+});
+}
+setPreset(pos, target) {
+this.desiredTarget.copy(target);
+const off = new THREE.Vector3().subVectors(pos, target);
+this.desiredSpherical.setFromVector3(off);
+this.desiredSpherical.radius = THREE.MathUtils.clamp(
+this.desiredSpherical.radius, this.minDistance, this.maxDistance
+);
+this.desiredSpherical.phi = THREE.MathUtils.clamp(
+this.desiredSpherical.phi, this.minPolarAngle, this.maxPolarAngle
+);
+}
+rotate(dx, dy) {
+this.desiredSpherical.theta -= dx * 0.0068;
+this.desiredSpherical.phi = THREE.MathUtils.clamp(
+this.desiredSpherical.phi - dy * 0.0068, this.minPolarAngle, this.maxPolarAngle
+);
+}
+pan(dx, dy) {
+const factor = this.spherical.radius * 0.0012;
+const right = new THREE.Vector3();
+const up = new THREE.Vector3();
+this.camera.matrix.extractBasis(right, up, new THREE.Vector3());
+this.desiredTarget.addScaledVector(right, -dx * factor);
+this.desiredTarget.addScaledVector(up, dy * factor);
+this.desiredTarget.y = THREE.MathUtils.clamp(this.desiredTarget.y, 0.2, 2.0);
+}
+update() {
+this.target.lerp(this.desiredTarget, this.damping);
+this.spherical.radius += (this.desiredSpherical.radius - this.spherical.radius) * this.damping;
+this.spherical.phi += (this.desiredSpherical.phi - this.spherical.phi) * this.damping;
+this.spherical.theta += (this.desiredSpherical.theta - this.spherical.theta) * this.damping;
+const offset = new THREE.Vector3().setFromSpherical(this.spherical);
+this.camera.position.copy(this.target).add(offset);
+this.camera.lookAt(this.target);
+}
+}
+function makeCarbonTexture() {
+const c = document.createElement('canvas');
+c.width = 128; c.height = 128;
+const ctx = c.getContext('2d');
+ctx.fillStyle = '#181c24';
+ctx.fillRect(0, 0, 128, 128);
+const s = 16;
+for (let y = 0; y < 128; y += s) {
+for (let x = 0; x < 128; x += s) {
+const alt = ((x + y) / s) % 2 === 0;
+const g = ctx.createLinearGradient(x, y, x + s, y + s);
+g.addColorStop(0, alt ? '#232934' : '#14181f');
+g.addColorStop(0.5, alt ? '#171b22' : '#252b36');
+g.addColorStop(1, alt ? '#2b3240' : '#14181f');
+ctx.fillStyle = g;
+ctx.fillRect(x, y, s, s);
+}
+}
+const tex = new THREE.CanvasTexture(c);
+tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+tex.repeat.set(3, 3);
+return tex;
+}
+function makeMicroGrainBump() {
+const c = document.createElement('canvas');
+c.width = 256; c.height = 256;
+const ctx = c.getContext('2d');
+const img = ctx.createImageData(256, 256);
+for (let i = 0; i < img.data.length; i += 4) {
+const v = 122 + Math.floor((Math.random() - 0.5) * 18);
+img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+img.data[i + 3] = 255;
+}
+ctx.putImageData(img, 0, 0);
+ctx.strokeStyle = 'rgba(80,80,80,0.3)';
+ctx.strokeRect(12, 12, 232, 232);
+const tex = new THREE.CanvasTexture(c);
+tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+return tex;
+}
+function makeStudioFloorTexture() {
+const c = document.createElement('canvas');
+c.width = 1024; c.height = 1024;
+const ctx = c.getContext('2d');
+ctx.fillStyle = '#cfd9e4';
+ctx.fillRect(0, 0, 1024, 1024);
+ctx.strokeStyle = 'rgba(71, 85, 105, 0.11)';
+ctx.lineWidth = 1;
+for (let i = 0; i <= 1024; i += 64) {
+ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
+}
+ctx.strokeStyle = 'rgba(51, 65, 85, 0.16)';
+ctx.lineWidth = 1.5;
+for (let i = 0; i <= 1024; i += 256) {
+ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
+ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
+}
+const tex = new THREE.CanvasTexture(c);
+tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+tex.repeat.set(6, 6);
+return tex;
+}
+function makeWoodTexture() {
+const c = document.createElement('canvas');
+c.width = 512; c.height = 512;
+const ctx = c.getContext('2d');
+ctx.fillStyle = '#d4b895';
+ctx.fillRect(0, 0, 512, 512);
+for (let y = 0; y < 512; y++) {
+const wave = Math.sin(y * 0.05) * 6 + Math.sin(y * 0.17) * 3;
+const tone = Math.floor(195 + wave + (Math.random() - 0.5) * 5);
+ctx.fillStyle = `rgb(${tone + 18}, ${tone - 8}, ${tone - 42})`;
+ctx.fillRect(0, y, 512, 1);
+}
+const tex = new THREE.CanvasTexture(c);
+tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+return tex;
+}
+function createStudioEnvMap(renderer) {
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const envScene = new THREE.Scene();
+envScene.background = new THREE.Color(0xcfd8e3);
+const addBox = (w, h, col, pos, look) => {
+const m = new THREE.Mesh(
+new THREE.PlaneGeometry(w, h),
+new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
+);
+m.position.set(...pos);
+if (look) m.lookAt(...look);
+envScene.add(m);
+return m;
+};
+const ceil = addBox(18, 18, 0xffffff, [0, 6, 0]); ceil.rotation.x = Math.PI / 2;
+addBox(7, 5, 0xfff8ef, [6, 3.8, 5], [0, 1, 0]);
+addBox(8, 3.5, 0xd8f3ff, [-5.5, 2.8, -5.5], [0, 1, 0]);
+addBox(3, 6, 0xeef5ff, [-6.5, 2.2, 2.5], [0, 1, 0]);
+const fl = addBox(18, 18, 0xc2ccd6, [0, -1, 0]); fl.rotation.x = -Math.PI / 2;
+const band = new THREE.Mesh(
+new THREE.CylinderGeometry(9, 9, 2.2, 24, 1, true),
+new THREE.MeshBasicMaterial({ color: 0x7b8a9b, side: THREE.BackSide })
+);
+band.position.y = 0.6;
+envScene.add(band);
+const rt = pmrem.fromScene(envScene, 0.035);
+pmrem.dispose();
+return rt.texture;
+}
+const container = document.getElementById('canvas-container');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.94;
+renderer.outputEncoding = THREE.sRGBEncoding;
+container.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd5dee8);
+scene.fog = new THREE.Fog(0xd5dee8, 7.0, 18);
+scene.environment = createStudioEnvMap(renderer);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50);
+camera.position.set(1.55, 1.38, 2.75);
+const controls = new SmoothOrbitControls(camera, renderer.domElement);
+function resizeViewport() {
+const w = Math.max(container.clientWidth, 1);
+const h = Math.max(container.clientHeight, 1);
+camera.aspect = w / h;
+camera.updateProjectionMatrix();
+renderer.setSize(w, h, false);
+}
+if (typeof ResizeObserver !== 'undefined') {
+new ResizeObserver(resizeViewport).observe(container);
+}
+window.addEventListener('resize', resizeViewport);
+resizeViewport();
+const hemi = new THREE.HemisphereLight(0xf6f9fc, 0x7e8f9e, 0.58);
+scene.add(hemi);
+const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.35);
+keyLight.position.set(3.2, 5.2, 3.6);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 1.0;
+keyLight.shadow.camera.far = 14;
+keyLight.shadow.camera.left = -2.2;
+keyLight.shadow.camera.right = 2.2;
+keyLight.shadow.camera.top = 2.6;
+keyLight.shadow.camera.bottom = -1.2;
+keyLight.shadow.bias = -0.00045;
+keyLight.shadow.normalBias = 0.018;
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xd9eaff, 0.48);
+fillLight.position.set(-3.4, 2.4, 2.2);
+scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(0x88e1ff, 0.74);
+rimLight.position.set(-1.8, 3.2, -3.5);
+scene.add(rimLight);
+const floorMesh = new THREE.Mesh(
+new THREE.PlaneGeometry(24, 24),
+new THREE.MeshStandardMaterial({ map: makeStudioFloorTexture(), roughness: 0.34, metalness: 0.08 })
+);
+floorMesh.rotation.x = -Math.PI / 2;
+floorMesh.receiveShadow = true;
+scene.add(floorMesh);
+const plinth = new THREE.Mesh(
+new THREE.CylinderGeometry(0.92, 0.96, 0.006, 64),
+new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, roughness: 0.22, metalness: 0.06, clearcoat: 0.45 })
+);
+plinth.position.y = 0.003;
+plinth.receiveShadow = true;
+scene.add(plinth);
+const gridOverlay = new THREE.Group();
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.16, side: THREE.DoubleSide });
+[0.42, 0.78, 0.92].forEach((r, idx) => {
+const ring = new THREE.Mesh(new THREE.RingGeometry(r - (idx === 2 ? 0.008 : 0.004), r, 64), ringMat);
+ring.rotation.x = -Math.PI / 2;
+ring.position.y = 0.007;
+gridOverlay.add(ring);
+});
+scene.add(gridOverlay);
+const microBump = makeMicroGrainBump();
+const carbonTex = makeCarbonTexture();
+const matShellPearl = new THREE.MeshPhysicalMaterial({
+color: 0xf4f6f9, roughness: 0.26, metalness: 0.06,
+clearcoat: 0.65, clearcoatRoughness: 0.16, bumpMap: microBump, bumpScale: 0.0012
+});
+const matShellTitanium = new THREE.MeshPhysicalMaterial({
+color: 0xcbd2dc, roughness: 0.32, metalness: 0.58, clearcoat: 0.3, clearcoatRoughness: 0.24
+});
+const matJointDark = new THREE.MeshStandardMaterial({ color: 0x1e2430, roughness: 0.38, metalness: 0.82 });
+const matCarbon = new THREE.MeshStandardMaterial({ map: carbonTex, color: 0x9ca3af, roughness: 0.44, metalness: 0.45 });
+const matChrome = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.96 });
+const matRubber = new THREE.MeshStandardMaterial({ color: 0x181b21, roughness: 0.86, metalness: 0.05 });
+const matVisorGlass = new THREE.MeshPhysicalMaterial({
+color: 0x050911, roughness: 0.06, metalness: 0.18,
+clearcoat: 1.0, clearcoatRoughness: 0.04, transparent: true, opacity: 0.92
+});
+const matCyanGlow = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x06b6d4, emissiveIntensity: 1.65, roughness: 0.18 });
+const matWhiteGlow = new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xcbeeff, emissiveIntensity: 1.15, roughness: 0.15 });
+function enableShadow(obj) {
+obj.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
+return obj;
+}
+function addBoltRing(parent, radius, offset, axis, count) {
+const bGeo = new THREE.CylinderGeometry(0.0045, 0.0045, 0.006, 8);
+for (let i = 0; i < count; i++) {
+const a = (i / count) * Math.PI * 2;
+const b = new THREE.Mesh(bGeo, matChrome);
+if (axis === 'x') {
+b.rotation.z = Math.PI / 2;
+b.position.set(offset, Math.cos(a) * radius, Math.sin(a) * radius);
+} else {
+b.position.set(Math.cos(a) * radius, offset, Math.sin(a) * radius);
+}
+parent.add(b);
+}
+}
+function createSculptedLimb(topR, midR, botR, length, scaleZ = 1.0) {
+const pts = [
+new THREE.Vector2(0.004, 0),
+new THREE.Vector2(topR * 0.88, -length * 0.06),
+new THREE.Vector2(topR, -length * 0.18),
+new THREE.Vector2(midR, -length * 0.48),
+new THREE.Vector2(botR * 1.06, -length * 0.78),
+new THREE.Vector2(botR * 0.85, -length * 0.94),
+new THREE.Vector2(0.004, -length)
+];
+const geo = new THREE.LatheGeometry(pts, 28);
+geo.scale(1, 1, scaleZ);
+return geo;
+}
+const robot = { root: new THREE.Group(), joints: {}, grippers: {} };
+scene.add(robot.root);
+const pelvis = new THREE.Group();
+pelvis.position.set(0, 0.95, 0);
+robot.root.add(pelvis);
+robot.joints.pelvis = pelvis;
+const pelvisCore = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.105, 0.13, 24), matJointDark);
+pelvisCore.scale.set(1.18, 1, 0.82);
+pelvisCore.position.y = 0.015;
+pelvis.add(pelvisCore);
+const pelvisShape = new THREE.Shape();
+pelvisShape.moveTo(-0.12, 0.075);
+pelvisShape.lineTo(0.12, 0.075);
+pelvisShape.quadraticCurveTo(0.155, 0.01, 0.11, -0.048);
+pelvisShape.lineTo(0.045, -0.082);
+pelvisShape.lineTo(-0.045, -0.082);
+pelvisShape.lineTo(-0.11, -0.048);
+pelvisShape.quadraticCurveTo(-0.155, 0.01, -0.12, 0.075);
+const pelvisArmorGeo = new THREE.ExtrudeGeometry(pelvisShape, {
+depth: 0.16, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.018, bevelSegments: 5
+});
+pelvisArmorGeo.translate(0, 0, -0.08);
+const pelvisArmor = new THREE.Mesh(pelvisArmorGeo, matShellPearl);
+pelvisArmor.position.y = 0.022;
+pelvis.add(pelvisArmor);
+[-1, 1].forEach((side) => {
+const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.055, 20), matShellTitanium);
+pod.rotation.z = Math.PI / 2;
+pod.position.set(side * 0.135, -0.02, 0);
+pelvis.add(pod);
+addBoltRing(pelvis, 0.036, side * 0.162, 'x', 6);
+});
+const waist = new THREE.Group();
+waist.position.set(0, 0.085, 0);
+pelvis.add(waist);
+robot.joints.waist = waist;
+const abCore = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.095, 0.21, 24), matCarbon);
+abCore.scale.set(1.12, 1, 0.78);
+abCore.position.y = 0.105;
+waist.add(abCore);
+[-1, 1].forEach((side) => {
+const pOut = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.15, 12), matJointDark);
+pOut.position.set(side * 0.082, 0.11, 0.055); pOut.rotation.z = side * 0.14; waist.add(pOut);
+const pRod = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.19, 12), matChrome);
+pRod.position.set(side * 0.082, 0.11, 0.055); pRod.rotation.z = side * 0.14; waist.add(pRod);
+});
+const absPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.098, 0.095, 24, 1, false, -0.85, 1.7), matShellTitanium);
+absPlate.scale.set(1.12, 1, 0.88);
+absPlate.position.set(0, 0.12, 0.012);
+waist.add(absPlate);
+const chest = new THREE.Group();
+chest.position.set(0, 0.21, 0);
+waist.add(chest);
+robot.joints.chest = chest;
+const chestCore = new THREE.Mesh(createSculptedLimb(0.185, 0.175, 0.115, 0.30, 0.68), matJointDark);
+chestCore.position.y = 0.285;
+chest.add(chestCore);
+const breastShape = new THREE.Shape();
+breastShape.moveTo(-0.165, 0.26);
+breastShape.quadraticCurveTo(0, 0.295, 0.165, 0.26);
+breastShape.quadraticCurveTo(0.205, 0.17, 0.145, 0.04);
+breastShape.lineTo(0.075, -0.015);
+breastShape.lineTo(-0.075, -0.015);
+breastShape.lineTo(-0.145, 0.04);
+breastShape.quadraticCurveTo(-0.205, 0.17, -0.165, 0.26);
+const breastGeo = new THREE.ExtrudeGeometry(breastShape, {
+depth: 0.12, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.02, bevelSegments: 6
+});
+breastGeo.translate(0, 0, -0.03);
+const breastPlate = new THREE.Mesh(breastGeo, matShellPearl);
+breastPlate.position.set(0, 0.012, 0.025);
+chest.add(breastPlate);
+const coreBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.044, 0.018, 28), matJointDark);
+coreBezel.rotation.x = Math.PI / 2; coreBezel.position.set(0, 0.175, 0.136); chest.add(coreBezel);
+const coreRing = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.0045, 16, 36), matCyanGlow);
+coreRing.position.set(0, 0.175, 0.146); chest.add(coreRing);
+const coreLens = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.01, 24), matVisorGlass);
+coreLens.rotation.x = Math.PI / 2; coreLens.position.set(0, 0.175, 0.142); chest.add(coreLens);
+[-1, 1].forEach((side) => {
+const strip = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.085, 0.006), matWhiteGlow);
+strip.position.set(side * 0.105, 0.165, 0.136); strip.rotation.z = side * 0.24; chest.add(strip);
+});
+const backPack = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.27, 0.11), matShellTitanium);
+backPack.position.set(0, 0.15, -0.105); chest.add(backPack);
+const backCover = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.21, 0.025), matShellPearl);
+backCover.position.set(0, 0.155, -0.162); chest.add(backCover);
+const collar = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.018, 16, 32), matShellTitanium);
+collar.rotation.x = Math.PI / 2; collar.position.set(0, 0.295, 0.008); chest.add(collar);
+const neck = new THREE.Group();
+neck.position.set(0, 0.305, 0.008); chest.add(neck);
+const neckCore = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.052, 0.085, 20), matCarbon);
+neckCore.position.y = 0.035; neck.add(neckCore);
+const head = new THREE.Group();
+head.position.set(0, 0.088, 0.005); neck.add(head);
+robot.joints.head = head;
+const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.102, 32, 24), matShellPearl);
+cranium.scale.set(0.92, 1.12, 1.06); cranium.position.set(0, 0.085, -0.006); head.add(cranium);
+const visor = new THREE.Mesh(
+new THREE.SphereGeometry(0.096, 32, 24, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.22, Math.PI * 0.54),
+matVisorGlass
+);
+visor.scale.set(0.90, 1.06, 1.08); visor.position.set(0, 0.082, 0.012); visor.rotation.y = Math.PI / 2; head.add(visor);
+[-0.031, 0.031].forEach((ox) => {
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0022, 12, 24), matCyanGlow);
+ring.position.set(ox, 0.096, 0.112); head.add(ring);
+const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.008, 16), matWhiteGlow);
+pupil.position.set(ox, 0.096, 0.111); head.add(pupil);
+});
+[-1, 1].forEach((side) => {
+const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.028, 24), matShellTitanium);
+ear.rotation.z = Math.PI / 2; ear.position.set(side * 0.092, 0.082, -0.004); head.add(ear);
+const earLed = new THREE.Mesh(new THREE.TorusGeometry(0.019, 0.0025, 12, 24), matCyanGlow);
+earLed.rotation.y = Math.PI / 2; earLed.position.set(side * 0.107, 0.082, -0.004); head.add(earLed);
+});
+const gazeGroup = new THREE.Group();
+const gazeLine = new THREE.Line(
+new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.096, 0.108), new THREE.Vector3(0, 0.096, 1.1)]),
+new THREE.LineDashedMaterial({ color: 0x06b6d4, dashSize: 0.04, gapSize: 0.026, transparent: true, opacity: 0.58 })
+);
+gazeLine.computeLineDistances();
+gazeGroup.add(gazeLine);
+const gazeTargetDot = new THREE.Mesh(
+new THREE.RingGeometry(0.016, 0.024, 24),
+new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+);
+gazeGroup.add(gazeTargetDot);
+head.add(gazeGroup);
+function buildArm(side) {
+const key = side > 0 ? 'l' : 'r';
+const shoulderPivot = new THREE.Group();
+shoulderPivot.position.set(side * 0.228, 0.238, 0);
+chest.add(shoulderPivot);
+shoulderPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.056, 24, 20), matJointDark));
+const pauldron = new THREE.Mesh(
+new THREE.SphereGeometry(0.072, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.56), matShellPearl
+);
+pauldron.scale.set(1.06, 0.92, 1.05); pauldron.position.set(side * 0.018, 0.018, 0);
+pauldron.rotation.z = -side * 0.45; shoulderPivot.add(pauldron);
+const upperArm = new THREE.Mesh(createSculptedLimb(0.048, 0.044, 0.038, 0.26, 0.94), matShellPearl);
+upperArm.position.set(side * 0.018, -0.025, 0); shoulderPivot.add(upperArm);
+const upperStrut = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.27, 16), matCarbon);
+upperStrut.position.set(side * 0.018, -0.155, 0); shoulderPivot.add(upperStrut);
+const elbowPivot = new THREE.Group();
+elbowPivot.position.set(side * 0.018, -0.29, 0); shoulderPivot.add(elbowPivot);
+const elHub = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.068, 22), matJointDark);
+elHub.rotation.z = Math.PI / 2; elbowPivot.add(elHub);
+addBoltRing(elbowPivot, 0.026, side * 0.036, 'x', 6);
+const forearm = new THREE.Mesh(createSculptedLimb(0.041, 0.037, 0.027, 0.245, 0.88), matShellPearl);
+forearm.position.set(0, -0.012, 0); elbowPivot.add(forearm);
+const wristLed = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.0028, 12, 24), matCyanGlow);
+wristLed.rotation.x = Math.PI / 2; wristLed.position.set(0, -0.245, 0); elbowPivot.add(wristLed);
+const wristPivot = new THREE.Group();
+wristPivot.position.set(0, -0.26, 0); elbowPivot.add(wristPivot);
+wristPivot.add(new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.024, 0.036, 18), matJointDark));
+const palm = new THREE.Mesh(new THREE.BoxGeometry(0.056, 0.072, 0.034), matShellTitanium);
+palm.position.set(0, -0.048, 0.004); wristPivot.add(palm);
+const buildFinger = () => {
+const g = new THREE.Group();
+const base = new THREE.Mesh(new THREE.BoxGeometry(0.013, 0.052, 0.019), matJointDark);
+base.position.set(0, -0.025, 0); g.add(base);
+const tip = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.042, 0.015), matShellPearl);
+tip.position.set(0, -0.068, 0.004); g.add(tip);
+return g;
+};
+const fingerL = buildFinger(); fingerL.position.set(0.02, -0.084, 0.006); wristPivot.add(fingerL);
+const fingerR = buildFinger(); fingerR.position.set(-0.02, -0.084, 0.006); wristPivot.add(fingerR);
+const anchor = new THREE.Group();
+anchor.position.set(0, -0.115, 0.018); wristPivot.add(anchor);
+robot.joints[key + 'Shoulder'] = shoulderPivot;
+robot.joints[key + 'Elbow'] = elbowPivot;
+robot.joints[key + 'Wrist'] = wristPivot;
+robot.grippers[key] = { fingerL, fingerR, anchor };
+}
+buildArm(-1);
+buildArm(1);
+function buildLeg(side) {
+const key = side > 0 ? 'l' : 'r';
+const hipPivot = new THREE.Group();
+hipPivot.position.set(side * 0.112, -0.035, 0); pelvis.add(hipPivot);
+hipPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.056, 22, 18), matJointDark));
+const thigh = new THREE.Mesh(createSculptedLimb(0.072, 0.064, 0.050, 0.39, 1.06), matShellPearl);
+thigh.position.set(0, -0.025, 0); hipPivot.add(thigh);
+const thighTrim = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, 0.38, 16), matCarbon);
+thighTrim.position.set(0, -0.215, -0.012); hipPivot.add(thighTrim);
+const kneePivot = new THREE.Group();
+kneePivot.position.set(0, -0.43, 0); hipPivot.add(kneePivot);
+const kneeHub = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.082, 24), matJointDark);
+kneeHub.rotation.z = Math.PI / 2; kneePivot.add(kneeHub);
+addBoltRing(kneePivot, 0.033, side * 0.043, 'x', 6);
+const shin = new THREE.Mesh(createSculptedLimb(0.055, 0.058, 0.036, 0.395, 1.08), matShellPearl);
+shin.position.set(0, -0.015, -0.005); kneePivot.add(shin);
+const anklePivot = new THREE.Group();
+anklePivot.position.set(0, -0.415, 0); kneePivot.add(anklePivot);
+const footTop = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.042, 0.22), matShellPearl);
+footTop.position.set(0, -0.032, 0.046); anklePivot.add(footTop);
+const footSole = new THREE.Mesh(new THREE.BoxGeometry(0.098, 0.022, 0.245), matRubber);
+footSole.position.set(0, -0.059, 0.052); anklePivot.add(footSole);
+robot.joints[key + 'Hip'] = hipPivot;
+robot.joints[key + 'Knee'] = kneePivot;
+robot.joints[key + 'Ankle'] = anklePivot;
+}
+buildLeg(-1);
+buildLeg(1);
+enableShadow(robot.root);
+const TABLE_Z = 0.62;
+const TABLE_H = 0.78;
+const tableGroup = new THREE.Group();
+scene.add(tableGroup);
+const tableTop = new THREE.Mesh(
+new THREE.BoxGeometry(0.98, 0.032, 0.46),
+new THREE.MeshStandardMaterial({ map: makeWoodTexture(), roughness: 0.42 })
+);
+tableTop.position.set(0, TABLE_H - 0.016, TABLE_Z);
+tableTop.castShadow = true; tableTop.receiveShadow = true;
+tableGroup.add(tableTop);
+const legGeo = new THREE.CylinderGeometry(0.016, 0.014, TABLE_H - 0.032, 16);
+[[-0.42, -0.17], [0.42, -0.17], [-0.42, 0.17], [0.42, 0.17]].forEach(([lx, lz]) => {
+const leg = new THREE.Mesh(legGeo, matJointDark);
+leg.position.set(lx, (TABLE_H - 0.032) * 0.5, TABLE_Z + lz);
+leg.castShadow = true; leg.receiveShadow = true;
+tableGroup.add(leg);
+});
+const ZONE_A_POS = new THREE.Vector3(-0.24, TABLE_H, TABLE_Z - 0.06);
+const ZONE_B_POS = new THREE.Vector3(0.20, TABLE_H, TABLE_Z - 0.04);
+function makeZonePad(pos, hex) {
+const p = new THREE.Mesh(
+new THREE.RingGeometry(0.056, 0.066, 36),
+new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+);
+p.rotation.x = -Math.PI / 2;
+p.position.set(pos.x, TABLE_H + 0.002, pos.z);
+return p;
+}
+tableGroup.add(makeZonePad(ZONE_A_POS, 0x0284c7), makeZonePad(ZONE_B_POS, 0x10b981));
+const cupGroup = new THREE.Group();
+const cupMat = new THREE.MeshPhysicalMaterial({ color: 0x0e7490, roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.12 });
+const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.031, 0.096, 32), cupMat);
+cupBody.position.y = 0.048; cupGroup.add(cupBody);
+const cupRim = new THREE.Mesh(new THREE.TorusGeometry(0.037, 0.0035, 14, 32), matShellPearl);
+cupRim.rotation.x = Math.PI / 2; cupRim.position.y = 0.096; cupGroup.add(cupRim);
+const cupHandle = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.005, 12, 24, Math.PI * 1.15), cupMat);
+cupHandle.position.set(-0.036, 0.050, 0); cupHandle.rotation.z = Math.PI * 0.44; cupGroup.add(cupHandle);
+enableShadow(cupGroup);
+cupGroup.position.copy(ZONE_A_POS);
+scene.add(cupGroup);
+const ovGroups = {};
+function makeOv(name) {
+const g = new THREE.Group();
+g.visible = false;
+scene.add(g);
+ovGroups[name] = g;
+return g;
+}
+const gAxes = makeOv('axes');
+const axesHelper = new THREE.AxesHelper(0.55);
+axesHelper.position.set(-0.55, 0.02, 0.15);
+gAxes.add(axesHelper);
+const wristAxes = new THREE.AxesHelper(0.24);
+robot.joints.rWrist.add(wristAxes);
+wristAxes.visible = false;
+ovGroups.wristAxes = wristAxes;
+const gTraj = makeOv('trajectory');
+const trajPts = [];
+for (let i = 0; i <= 24; i++) {
+const u = i / 24;
+const x = THREE.MathUtils.lerp(-0.24, 0.20, u);
+const y = TABLE_H + 0.08 + Math.sin(u * Math.PI) * 0.22;
+const z = THREE.MathUtils.lerp(TABLE_Z - 0.06, TABLE_Z - 0.04, u);
+trajPts.push(new THREE.Vector3(x, y, z));
+}
+const trajLine = new THREE.Line(
+new THREE.BufferGeometry().setFromPoints(trajPts),
+new THREE.LineBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.85 })
+);
+gTraj.add(trajLine);
+for (let i = 0; i <= 12; i++) {
+const dot = new THREE.Mesh(
+new THREE.SphereGeometry(0.011, 10, 10),
+new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x06b6d4 : 0x6366f1 })
+);
+dot.position.copy(trajPts[i * 2]);
+gTraj.add(dot);
+}
+const gMon = makeOv('monitor');
+const monFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.02), matJointDark);
+monFrame.position.set(0.0, TABLE_H + 0.34, TABLE_Z + 0.14);
+monFrame.rotation.y = -0.15;
+gMon.add(monFrame);
+const monCanvas = document.createElement('canvas');
+monCanvas.width = 256; monCanvas.height = 160;
+const mctx = monCanvas.getContext('2d');
+mctx.fillStyle = '#0f172a'; mctx.fillRect(0, 0, 256, 160);
+mctx.fillStyle = '#0ea5e9'; mctx.fillRect(14, 14, 228, 22);
+mctx.fillStyle = '#38bdf8'; mctx.fillRect(14, 48, 120, 14);
+mctx.fillStyle = '#10b981'; mctx.fillRect(14, 72, 180, 12);
+mctx.fillStyle = '#64748b'; mctx.fillRect(14, 96, 210, 10);
+mctx.strokeStyle = '#38bdf8'; mctx.lineWidth = 2; mctx.strokeRect(14, 118, 90, 26);
+const monScreen = new THREE.Mesh(
+new THREE.PlaneGeometry(0.51, 0.29),
+new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(monCanvas) })
+);
+monScreen.position.set(0, TABLE_H + 0.34, TABLE_Z + 0.128);
+monScreen.rotation.y = Math.PI - 0.15;
+gMon.add(monScreen);
+const gObs = makeOv('obstacles');
+const pillar = new THREE.Mesh(
+new THREE.CylinderGeometry(0.045, 0.045, 0.22, 20),
+new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.35 })
+);
+pillar.position.set(-0.02, TABLE_H + 0.11, TABLE_Z - 0.05);
+pillar.castShadow = true;
+gObs.add(pillar);
+[-1, 1].forEach((side) => {
+const arc = new THREE.Mesh(
+new THREE.TorusGeometry(0.18, 0.008, 10, 32, Math.PI),
+new THREE.MeshBasicMaterial({ color: side < 0 ? 0x10b981 : 0x0284c7, transparent: true, opacity: 0.72 })
+);
+arc.rotation.x = Math.PI / 2;
+arc.rotation.z = side < 0 ? 0 : Math.PI;
+arc.position.set(-0.02, TABLE_H + 0.04, TABLE_Z - 0.05);
+gObs.add(arc);
+});
+const gForce = makeOv('forceRing');
+const fRing = new THREE.Mesh(
+new THREE.TorusGeometry(0.32, 0.014, 14, 48),
+new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.85 })
+);
+fRing.rotation.x = Math.PI / 2;
+fRing.position.set(0, 1.24, 0);
+gForce.add(fRing);
+const warnRing = new THREE.Mesh(
+new THREE.RingGeometry(0.54, 0.62, 48),
+new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+);
+warnRing.rotation.x = -Math.PI / 2;
+warnRing.position.y = 0.008;
+gForce.add(warnRing);
+const gEdge = makeOv('edgePack');
+const ledColors = [0x10b981, 0x10b981, 0x14b8a6, 0xf59e0b];
+ledColors.forEach((c, idx) => {
+const bar = new THREE.Mesh(
+new THREE.BoxGeometry(0.036, 0.018, 0.012),
+new THREE.MeshBasicMaterial({ color: c })
+);
+bar.position.set(-0.066 + idx * 0.044, 1.46, -0.175);
+gEdge.add(bar);
+});
+const vramRing = new THREE.Mesh(
+new THREE.RingGeometry(0.38, 0.41, 48),
+new THREE.MeshBasicMaterial({ color: 0x14b8a6, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+);
+vramRing.rotation.x = -Math.PI / 2;
+vramRing.position.y = 0.009;
+gEdge.add(vramRing);
+const gMob = makeOv('mobileBase');
+const amrDeck = new THREE.Mesh(
+new THREE.CylinderGeometry(0.36, 0.39, 0.08, 32),
+new THREE.MeshPhysicalMaterial({ color: 0x1e293b, roughness: 0.32, metalness: 0.65 })
+);
+amrDeck.position.y = 0.04;
+amrDeck.castShadow = true;
+amrDeck.receiveShadow = true;
+gMob.add(amrDeck);
+const amrGlow = new THREE.Mesh(
+new THREE.TorusGeometry(0.375, 0.009, 12, 48),
+new THREE.MeshBasicMaterial({ color: 0x06b6d4 })
+);
+amrGlow.rotation.x = Math.PI / 2;
+amrGlow.position.y = 0.055;
+gMob.add(amrGlow);
+const gHalo = makeOv('halo');
+const halo = new THREE.Mesh(
+new THREE.TorusGeometry(0.18, 0.007, 12, 48),
+new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.8 })
+);
+halo.rotation.x = Math.PI / 2;
+halo.position.set(0, 1.82, 0);
+gHalo.add(halo);
+function applyRobotSpec(lessonKey) {
+const sp = ROBOT_SPECS[lessonKey] || ROBOT_SPECS.L01;
+matShellPearl.color.setHex(sp.shell);
+matShellTitanium.color.setHex(sp.trim);
+matCyanGlow.color.setHex(sp.glow);
+matCyanGlow.emissive.setHex(sp.glow);
+robot.root.scale.set(sp.scale[0], sp.scale[1], sp.scale[2]);
+for (const [k, grp] of Object.entries(ovGroups)) {
+if (k === 'wristAxes') {
+grp.visible = (sp.overlay === 'axes');
+} else {
+grp.visible = (k === sp.overlay);
+}
+}
+const tEl = document.getElementById('robot-spec-title');
+const sEl = document.getElementById('robot-spec-sensor');
+const dEl = document.getElementById('robot-badge-dot');
+if (tEl) tEl.textContent = `${sp.name} · ${sp.form}`;
+if (sEl) sEl.textContent = sp.sensor;
+if (dEl) dEl.style.background = '#' + sp.glow.toString(16).padStart(6, '0');
+}
+const DEG = Math.PI / 180;
+const JOINT_SPECS = [
+{ group: 'joints-head', id: 'headYaw', label: '머리 회전 (Yaw)', min: -65, max: 65, unit: '°' },
+{ group: 'joints-head', id: 'headPitch', label: '머리 끄덕임 (Pitch)', min: -35, max: 40, unit: '°' },
+{ group: 'joints-head', id: 'waistYaw', label: '허리 회전 (Yaw)', min: -45, max: 45, unit: '°' },
+{ group: 'joints-right', id: 'rShoulderPitch', label: '어깨 Pitch', min: -150, max: 60, unit: '°' },
+{ group: 'joints-right', id: 'rShoulderRoll', label: '어깨 Roll', min: -105, max: 20, unit: '°' },
+{ group: 'joints-right', id: 'rElbow', label: '팔꿈치 Flex', min: -135, max: 0, unit: '°' },
+{ group: 'joints-right', id: 'rWristPitch', label: '손목 Pitch', min: -75, max: 75, unit: '°' },
+{ group: 'joints-right', id: 'rGrip', label: '그리퍼 개폐', min: 0, max: 100, unit: '%' },
+{ group: 'joints-left', id: 'lShoulderPitch', label: '어깨 Pitch', min: -150, max: 60, unit: '°' },
+{ group: 'joints-left', id: 'lShoulderRoll', label: '어깨 Roll', min: -20, max: 105, unit: '°' },
+{ group: 'joints-left', id: 'lElbow', label: '팔꿈치 Flex', min: -135, max: 0, unit: '°' },
+{ group: 'joints-left', id: 'lWristPitch', label: '손목 Pitch', min: -75, max: 75, unit: '°' },
+{ group: 'joints-left', id: 'lGrip', label: '그리퍼 개폐', min: 0, max: 100, unit: '%' }
+];
+const JOINT_MAP = Object.fromEntries(JOINT_SPECS.map((s) => [s.id, s]));
+const defaultPose = () => ({
+pelvisY: 0.95, pelvisTilt: 0, waistYaw: 0, waistPitch: 0, headYaw: 0, headPitch: 4,
+rShoulderPitch: -8, rShoulderRoll: -6, rElbow: -18, rWristPitch: 0, rGrip: 55,
+lShoulderPitch: -8, lShoulderRoll: 6, lElbow: -18, lWristPitch: 0, lGrip: 55,
+rHipPitch: 0, rKnee: 0, rAnkle: 0, lHipPitch: 0, lKnee: 0, lAnkle: 0
+});
+const pose = defaultPose();
+let currentPreset = 'pick';
+let isPlaying = true;
+let isManualMode = false;
+let isScriptRunning = false;
+let scriptRunToken = 0;
+let animTime = 0;
+let pickTime = 0;
+let cupAttached = false;
+let cupStateLabel = 'ZONE A (대기)';
+let gazeWorldTarget = new THREE.Vector3(-0.24, TABLE_H + 0.05, TABLE_Z - 0.06);
+let showGaze = true;
+const phaseEl = document.getElementById('status-phase');
+const modeBadge = document.getElementById('mode-badge');
+const telR = document.getElementById('tel-r');
+const telL = document.getElementById('tel-l');
+const telCup = document.getElementById('tel-cup');
+JOINT_SPECS.forEach((s) => {
+const host = document.getElementById(s.group);
+const row = document.createElement('div');
+row.className = 'joint-row';
+row.innerHTML = `
+<div class="joint-top">
+<span class="joint-name">${s.label}</span>
+<div class="joint-num-box">
+<input type="number" class="joint-num" id="num-${s.id}" min="${s.min}" max="${s.max}" step="1" value="${pose[s.id] || 0}" aria-label="${s.label} 숫자 입력" />
+<span class="joint-unit">${s.unit}</span>
+</div>
+</div>
+<input type="range" id="sl-${s.id}" min="${s.min}" max="${s.max}" step="1" value="${pose[s.id] || 0}" aria-label="${s.label} 슬라이더" />
+`;
+host.appendChild(row);
+const sl = row.querySelector('#sl-' + s.id);
+const num = row.querySelector('#num-' + s.id);
+const onChange = (raw) => {
+const val = THREE.MathUtils.clamp(Number(raw) || 0, s.min, s.max);
+pose[s.id] = val;
+sl.value = val;
+num.value = Math.round(val);
+cancelRunningScript();
+setMode('MANUAL');
+};
+sl.addEventListener('input', () => onChange(sl.value));
+num.addEventListener('change', () => onChange(num.value));
+});
+function syncInputsFromPose() {
+for (const s of JOINT_SPECS) {
+const sl = document.getElementById('sl-' + s.id);
+const num = document.getElementById('num-' + s.id);
+if (!sl || !num) continue;
+const v = Math.round(pose[s.id]);
+sl.value = v;
+if (document.activeElement !== num) num.value = v;
+}
+}
+function setMode(mode) {
+isManualMode = (mode === 'MANUAL' || mode === 'SCRIPT');
+modeBadge.textContent = mode;
+if (mode === 'MANUAL') phaseEl.textContent = '관절 수동 제어 중';
+}
+function getLabParams() {
+return {
+hz: THREE.MathUtils.clamp(Number(document.getElementById('param-hz').value) || 30, 5, 120),
+chunk: THREE.MathUtils.clamp(Number(document.getElementById('param-chunk').value) || 8, 1, 32),
+force: THREE.MathUtils.clamp(Number(document.getElementById('param-force').value) || 18, 2, 60),
+speed: THREE.MathUtils.clamp(Number(document.getElementById('param-speed').value) || 1.0, 0.2, 2.5)
+};
+}
+function attachCupToGripper() {
+if (cupAttached) return;
+cupAttached = true;
+robot.grippers.r.anchor.add(cupGroup);
+cupGroup.position.set(0, -0.048, 0.002);
+cupGroup.rotation.set(0.05, 0, 0);
+cupStateLabel = 'GRASPED (오른손 파지)';
+}
+function detachCupToPosition(vec) {
+if (!cupAttached) return;
+cupAttached = false;
+scene.add(cupGroup);
+cupGroup.position.copy(vec);
+cupGroup.rotation.set(0, 0, 0);
+}
+function resetCupToZoneA() {
+cupAttached = false;
+scene.add(cupGroup);
+cupGroup.position.copy(ZONE_A_POS);
+cupGroup.rotation.set(0, 0, 0);
+cupStateLabel = 'ZONE A (대기)';
+}
+const codeEditor = document.getElementById('code-editor');
+const lineNums = document.getElementById('line-nums');
+const editorFilename = document.getElementById('editor-filename');
+function updateLineNumbers() {
+const count = codeEditor.value.split('\n').length;
+lineNums.innerHTML = Array.from({ length: count }, (_, i) => i + 1).join('<br>');
+}
+codeEditor.addEventListener('input', updateLineNumbers);
+codeEditor.addEventListener('scroll', () => { lineNums.scrollTop = codeEditor.scrollTop; });
+function cancelRunningScript() {
+scriptRunToken++;
+isScriptRunning = false;
+}
+function populateLessonSelect() {
+const sel = document.getElementById('lesson-select');
+sel.innerHTML = '';
+const groups = new Map();
+for (const [key, item] of Object.entries(VLAM_LESSONS)) {
+if (!groups.has(item.group)) groups.set(item.group, []);
+groups.get(item.group).push([key, item]);
+}
+for (const [gName, items] of groups.entries()) {
+const og = document.createElement('optgroup');
+og.label = gName;
+for (const [key, item] of items) {
+const opt = document.createElement('option');
+opt.value = key;
+opt.textContent = item.title;
+og.appendChild(opt);
+}
+sel.appendChild(og);
+}
+}
+function loadLesson(lessonKey) {
+const lesson = VLAM_LESSONS[lessonKey];
+if (!lesson) return;
+cancelRunningScript();
+document.getElementById('lesson-select').value = lessonKey;
+editorFilename.textContent = lesson.filename;
+document.getElementById('lesson-hint-ref').textContent = `[${lesson.ref}]`;
+document.getElementById('lesson-hint-text').textContent = lesson.goal;
+codeEditor.value = lesson.code;
+updateLineNumbers();
+document.getElementById('param-hz').value = lesson.params.hz;
+document.getElementById('param-chunk').value = lesson.params.chunk;
+document.getElementById('param-force').value = lesson.params.force;
+document.getElementById('param-speed').value = lesson.params.speed;
+applyRobotSpec(lessonKey);
+setPreset(lesson.preset);
+appendLog('info', 'LAB', `${lesson.title} · ${(ROBOT_SPECS[lessonKey] || ROBOT_SPECS.L01).name} 로드`);
+}
+async function runUserScript() {
+cancelRunningScript();
+const token = scriptRunToken;
+isScriptRunning = true;
+setMode('SCRIPT');
+isPlaying = true;
+document.getElementById('btn-play-pause').textContent = '일시정지';
+resetCupToZoneA();
+const params = getLabParams();
+appendLog('info', 'RUN', `코드 실행 시작 (${params.hz}Hz · 청크 ${params.chunk} · 힘상한 ${params.force}N)`);
+phaseEl.textContent = '사용자 코드 실시간 실행 중';
+const checkActive = () => {
+if (token !== scriptRunToken) throw new Error('__CANCELLED__');
+};
+const animateTo = (targets, durationSec) => new Promise((resolve, reject) => {
+const startPose = { ...pose };
+const durMs = Math.max(80, (durationSec * 1000) / params.speed);
+const t0 = performance.now();
+function step(now) {
+if (token !== scriptRunToken) { reject(new Error('__CANCELLED__')); return; }
+const u = Math.min(1, (now - t0) / durMs);
+const e = u * u * (3 - 2 * u);
+for (const k in targets) {
+pose[k] = startPose[k] + (targets[k] - startPose[k]) * e;
+}
+syncInputsFromPose();
+if (u < 1) requestAnimationFrame(step);
+else resolve();
+}
+requestAnimationFrame(step);
+});
+const robotAPI = {
+log(msg) {
+checkActive();
+appendLog('info', 'USER', String(msg));
+},
+async wait(sec) {
+checkActive();
+const ms = Math.max(40, (sec * 1000) / params.speed);
+await new Promise((r) => setTimeout(r, ms));
+checkActive();
+},
+async lookAt(targetName) {
+checkActive();
+if (targetName === 'cup_a') {
+gazeWorldTarget.copy(ZONE_A_POS).add(new THREE.Vector3(0, 0.05, 0));
+await animateTo({ headYaw: -16, headPitch: 28 }, 0.35);
+} else if (targetName === 'zone_b') {
+gazeWorldTarget.copy(ZONE_B_POS).add(new THREE.Vector3(0, 0.05, 0));
+await animateTo({ headYaw: 22, headPitch: 26 }, 0.35);
+} else {
+gazeWorldTarget.set(0, 1.35, 1.8);
+await animateTo({ headYaw: 0, headPitch: 4 }, 0.35);
+}
+appendLog('ok', 'VISION', `시선 타깃 고정: ${targetName}`);
+},
+async moveJoints(rawTargets, durationSec = 0.8) {
+checkActive();
+const safe = {};
+for (const k in rawTargets) {
+if (!(k in pose)) continue;
+const spec = JOINT_MAP[k];
+let val = Number(rawTargets[k]);
+if (Number.isNaN(val)) continue;
+if (spec && (val < spec.min || val > spec.max)) {
+const clamped = THREE.MathUtils.clamp(val, spec.min, spec.max);
+appendLog('warn', 'INTERLOCK', `${k} 각도 제한 초과(${val}°) → ${clamped}°로 클램프`);
+val = clamped;
+}
+safe[k] = val;
+}
+await animateTo(safe, durationSec);
+},
+async grip(openPct, opts = {}) {
+checkActive();
+const pct = THREE.MathUtils.clamp(Number(openPct) || 0, 0, 100);
+const reqForce = opts.forceLimitN != null ? Number(opts.forceLimitN) : params.force;
+if (reqForce > params.force) {
+appendLog('warn', 'INTERLOCK', `요청 파지력(${reqForce}N) > 상한(${params.force}N) → ${params.force}N 제한`);
+} else {
+appendLog('ok', 'GRIP', `그리퍼 개폐 ${pct}% (힘 ${reqForce}N OK)`);
+}
+await animateTo({ rGrip: pct }, 0.45);
+},
+attachCup() {
+checkActive();
+attachCupToGripper();
+appendLog('ok', 'GRASP', '컵 객체 파지 성공 (Zone A)');
+},
+detachCup(zone) {
+checkActive();
+const pos = zone === 'zone_a' ? ZONE_A_POS : ZONE_B_POS;
+detachCupToPosition(pos);
+cupStateLabel = zone === 'zone_a' ? 'ZONE A (복귀)' : 'ZONE B (배치 완료)';
+appendLog('ok', 'PLACE', `컵 객체 배치 완료 (${zone.toUpperCase()})`);
+},
+async resetPose(durationSec = 0.8) {
+checkActive();
+await animateTo(defaultPose(), durationSec);
+}
+};
+try {
+const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
+const fn = new AsyncFn('robot', 'params', codeEditor.value);
+await fn(robotAPI, params);
+if (token === scriptRunToken) {
+appendLog('ok', 'DONE', '스크립트 실행 및 안전 인터록 검증 PASS');
+phaseEl.textContent = '사용자 코드 실행 완료';
+isScriptRunning = false;
+}
+} catch (err) {
+if (err && err.message === '__CANCELLED__') return;
+isScriptRunning = false;
+appendLog('err', 'ERROR', err.message || String(err));
+phaseEl.textContent = '코드 실행 오류 — 로그 확인';
+}
+}
+function smoothstep(a, b, x) {
+const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
+return t * t * (3 - 2 * t);
+}
+function lerpSet(out, from, to, a) {
+for (const k in to) out[k] = from[k] + (to[k] - from[k]) * a;
+}
+function computePresetPose(t, dt) {
+const b = defaultPose();
+if (currentPreset === 'idle') {
+const br = Math.sin(t * 1.45), sw = Math.sin(t * 0.65);
+b.pelvisY = 0.95 + br * 0.007; b.pelvisTilt = sw * 0.012;
+b.waistYaw = sw * 2.5; b.headYaw = Math.sin(t * 0.55) * 18;
+b.headPitch = 4 + Math.cos(t * 0.85) * 6;
+b.rShoulderPitch = -10 + br * 2.5; b.lShoulderPitch = -10 + br * 2.5;
+gazeWorldTarget.set(Math.sin(t * 0.55) * 0.9, 1.35, 1.8);
+phaseEl.textContent = '대기 호흡 · 주변 시선 추적';
+return b;
+}
+if (currentPreset === 'wave') {
+const w = Math.sin(t * 5.2);
+b.waistYaw = -8; b.headYaw = -10; b.headPitch = -3;
+b.rShoulderPitch = -112; b.rShoulderRoll = -36 + w * 14;
+b.rElbow = -42 + w * 22; b.rWristPitch = w * 18; b.rGrip = 92;
+b.lShoulderPitch = -12; b.lShoulderRoll = 12; b.lElbow = -24;
+gazeWorldTarget.set(-0.25, 1.48, 1.7);
+phaseEl.textContent = '친근한 인사 (Wave)';
+return b;
+}
+if (currentPreset === 'walk') {
+const c = t * 2.8, s = Math.sin(c), cs = Math.cos(c);
+b.pelvisY = 0.938 + Math.abs(cs) * 0.022; b.pelvisTilt = s * 0.032;
+b.waistYaw = -s * 11;
+b.rHipPitch = -s * 24; b.rKnee = Math.max(0, cs * 38 + 10); b.rAnkle = s * 10 - Math.max(0, cs * 14);
+b.lHipPitch = s * 24; b.lKnee = Math.max(0, -cs * 38 + 10); b.lAnkle = -s * 10 - Math.max(0, -cs * 14);
+b.rShoulderPitch = s * 26 - 8; b.lShoulderPitch = -s * 26 - 8;
+gazeWorldTarget.set(0, 1.25, 2.2);
+phaseEl.textContent = '양팔 균형 · 워킹 포즈 (Walk Cycle)';
+return b;
+}
+pickTime = (pickTime + dt) % 10.0;
+const p = pickTime;
+const kNeutral = { ...defaultPose(), headYaw: -18, headPitch: 26, waistYaw: -8, rShoulderPitch: -18, rShoulderRoll: -10, rElbow: -28, rGrip: 85 };
+const kApproach = { ...kNeutral, headYaw: -16, headPitch: 30, waistYaw: -10, waistPitch: 12, pelvisY: 0.925, rShoulderPitch: -54, rShoulderRoll: -4, rElbow: -26, rWristPitch: 48, rGrip: 92 };
+const kGrasp = { ...kNeutral, headYaw: -16, headPitch: 32, waistYaw: -10, waistPitch: 14, pelvisY: 0.918, rShoulderPitch: -58, rShoulderRoll: -2, rElbow: -20, rWristPitch: 52, rGrip: 18 };
+const kLift = { ...kNeutral, headYaw: -4, headPitch: 22, waistYaw: 2, waistPitch: 6, pelvisY: 0.942, rShoulderPitch: -74, rShoulderRoll: -8, rElbow: -26, rWristPitch: 58, rGrip: 18 };
+const kMoveB = { ...kNeutral, headYaw: 22, headPitch: 26, waistYaw: 24, waistPitch: 10, pelvisY: 0.928, rShoulderPitch: -62, rShoulderRoll: 12, rElbow: -22, rWristPitch: 52, rGrip: 18 };
+const kRelease = { ...kNeutral, headYaw: 22, headPitch: 28, waistYaw: 24, waistPitch: 12, pelvisY: 0.922, rShoulderPitch: -56, rShoulderRoll: 12, rElbow: -18, rWristPitch: 48, rGrip: 90 };
+if (p < 1.2) {
+if (cupAttached) resetCupToZoneA();
+cupGroup.position.copy(ZONE_A_POS); cupStateLabel = 'ZONE A (객체 인식)';
+lerpSet(b, defaultPose(), kNeutral, smoothstep(0, 1.1, p));
+phaseEl.textContent = 'VLAM 1/5 · 컵 시선 인식 (Perceive)';
+gazeWorldTarget.copy(ZONE_A_POS).add(new THREE.Vector3(0, 0.05, 0));
+} else if (p < 2.8) {
+lerpSet(b, kNeutral, kApproach, smoothstep(1.2, 2.8, p));
+phaseEl.textContent = 'VLAM 2/5 · 팔 뻗기·접근 (Approach)';
+gazeWorldTarget.copy(ZONE_A_POS).add(new THREE.Vector3(0, 0.05, 0));
+} else if (p < 4.0) {
+lerpSet(b, kApproach, kGrasp, smoothstep(2.8, 3.8, p));
+if (p > 3.55 && !cupAttached) attachCupToGripper();
+phaseEl.textContent = 'VLAM 3/5 · 그리퍼 파지 (Grasp)';
+gazeWorldTarget.copy(ZONE_A_POS).add(new THREE.Vector3(0, 0.05, 0));
+} else if (p < 5.4) {
+lerpSet(b, kGrasp, kLift, smoothstep(4.0, 5.4, p));
+phaseEl.textContent = 'VLAM 4/5 · 수직 인양 (Lift)';
+cupGroup.getWorldPosition(gazeWorldTarget);
+} else if (p < 7.0) {
+lerpSet(b, kLift, kMoveB, smoothstep(5.4, 7.0, p));
+phaseEl.textContent = 'VLAM 4/5 · 목표 위치 이송 (Transport)';
+cupGroup.getWorldPosition(gazeWorldTarget);
+} else if (p < 8.1) {
+lerpSet(b, kMoveB, kRelease, smoothstep(7.0, 7.8, p));
+if (p > 7.55 && cupAttached) {
+detachCupToPosition(ZONE_B_POS);
+cupStateLabel = 'ZONE B (배치 완료)';
+}
+phaseEl.textContent = 'VLAM 5/5 · 내려놓기 (Place)';
+gazeWorldTarget.copy(ZONE_B_POS).add(new THREE.Vector3(0, 0.05, 0));
+} else {
+lerpSet(b, kRelease, defaultPose(), smoothstep(8.1, 9.6, p));
+phaseEl.textContent = 'VLAM 완료 · 초기 자세 복귀';
+gazeWorldTarget.set(0, 1.15, 1.8);
+}
+return b;
+}
+const tmpR = new THREE.Vector3();
+const tmpL = new THREE.Vector3();
+function applyPoseToRobot(p) {
+const j = robot.joints;
+j.pelvis.position.set(0, p.pelvisY, 0);
+j.pelvis.rotation.set(p.waistPitch * 0.35 * DEG, 0, p.pelvisTilt);
+j.waist.rotation.set(p.waistPitch * 0.65 * DEG, p.waistYaw * DEG, 0);
+j.head.rotation.set(p.headPitch * DEG, p.headYaw * DEG, 0);
+j.rShoulder.rotation.set(p.rShoulderPitch * DEG, 0, p.rShoulderRoll * DEG);
+j.rElbow.rotation.set(p.rElbow * DEG, 0, 0);
+j.rWrist.rotation.set(p.rWristPitch * DEG, 0, 0);
+j.lShoulder.rotation.set(p.lShoulderPitch * DEG, 0, p.lShoulderRoll * DEG);
+j.lElbow.rotation.set(p.lElbow * DEG, 0, 0);
+j.lWrist.rotation.set(p.lWristPitch * DEG, 0, 0);
+const rOpen = 0.008 + (p.rGrip / 100) * 0.028;
+robot.grippers.r.fingerL.position.x = rOpen;
+robot.grippers.r.fingerR.position.x = -rOpen;
+const lOpen = 0.008 + (p.lGrip / 100) * 0.028;
+robot.grippers.l.fingerL.position.x = lOpen;
+robot.grippers.l.fingerR.position.x = -lOpen;
+j.rHip.rotation.set(p.rHipPitch * DEG, 0, 0);
+j.rKnee.rotation.set(p.rKnee * DEG, 0, 0);
+j.rAnkle.rotation.set(p.rAnkle * DEG, 0, 0);
+j.lHip.rotation.set(p.lHipPitch * DEG, 0, 0);
+j.lKnee.rotation.set(p.lKnee * DEG, 0, 0);
+j.lAnkle.rotation.set(p.lAnkle * DEG, 0, 0);
+gazeGroup.visible = showGaze;
+if (showGaze) {
+const lt = gazeWorldTarget.clone();
+head.worldToLocal(lt);
+const arr = gazeLine.geometry.attributes.position.array;
+arr[3] = lt.x; arr[4] = lt.y; arr[5] = lt.z;
+gazeLine.geometry.attributes.position.needsUpdate = true;
+gazeLine.computeLineDistances();
+gazeTargetDot.position.copy(lt);
+gazeTargetDot.lookAt(camera.position);
+}
+robot.grippers.r.anchor.getWorldPosition(tmpR);
+robot.grippers.l.anchor.getWorldPosition(tmpL);
+telR.textContent = `${tmpR.x.toFixed(2)}, ${tmpR.y.toFixed(2)}, ${tmpR.z.toFixed(2)}`;
+telL.textContent = `${tmpL.x.toFixed(2)}, ${tmpL.y.toFixed(2)}, ${tmpL.z.toFixed(2)}`;
+telCup.textContent = cupStateLabel;
+}
+function setPreset(preset) {
+currentPreset = preset;
+cancelRunningScript();
+setMode('AUTO');
+if (preset === 'pick') { pickTime = 0; resetCupToZoneA(); }
+else if (cupAttached) resetCupToZoneA();
+document.querySelectorAll('[data-preset]').forEach((b) => {
+b.classList.toggle('active', b.dataset.preset === preset);
+});
+}
+document.querySelectorAll('[data-preset]').forEach((b) => {
+b.addEventListener('click', () => {
+setPreset(b.dataset.preset);
+isPlaying = true;
+document.getElementById('btn-play-pause').textContent = '일시정지';
+});
+});
+document.getElementById('lesson-select').addEventListener('change', (e) => loadLesson(e.target.value));
+document.getElementById('btn-load-sample').addEventListener('click', () => {
+loadLesson(document.getElementById('lesson-select').value);
+});
+document.getElementById('btn-run-code').addEventListener('click', runUserScript);
+document.getElementById('btn-stop-code').addEventListener('click', () => {
+cancelRunningScript();
+setMode('MANUAL');
+appendLog('warn', 'STOP', '사용자 요청으로 코드 실행 중단');
+});
+document.getElementById('btn-clear-log').addEventListener('click', () => { logContainer.innerHTML = ''; });
+document.getElementById('btn-play-pause').addEventListener('click', (e) => {
+isPlaying = !isPlaying;
+e.target.textContent = isPlaying ? '일시정지' : '재생';
+document.getElementById('status-dot').style.background = isPlaying ? '#06b6d4' : '#d97706';
+});
+document.getElementById('btn-resume-auto').addEventListener('click', () => {
+cancelRunningScript();
+setMode('AUTO');
+isPlaying = true;
+document.getElementById('btn-play-pause').textContent = '일시정지';
+});
+document.getElementById('btn-reset-all').addEventListener('click', () => {
+cancelRunningScript();
+Object.assign(pose, defaultPose());
+resetCupToZoneA();
+setPreset('pick');
+controls.setPreset(new THREE.Vector3(1.55, 1.38, 2.75), new THREE.Vector3(0, 0.96, 0.14));
+document.querySelectorAll('[data-cam]').forEach((b) => b.classList.toggle('active', b.dataset.cam === 'full'));
+syncInputsFromPose();
+appendLog('info', 'RESET', '로봇 자세·컵·카메라 초기화 완료');
+});
+const cameraPresets = {
+full: { pos: new THREE.Vector3(1.55, 1.38, 2.75), target: new THREE.Vector3(0, 0.96, 0.14) },
+upper: { pos: new THREE.Vector3(0.68, 1.38, 1.56), target: new THREE.Vector3(-0.04, 1.15, 0.25) },
+side: { pos: new THREE.Vector3(-2.35, 1.24, 0.35), target: new THREE.Vector3(0, 0.96, 0.25) }
+};
+document.querySelectorAll('[data-cam]').forEach((b) => {
+b.addEventListener('click', () => {
+const cp = cameraPresets[b.dataset.cam];
+if (cp) controls.setPreset(cp.pos, cp.target);
+document.querySelectorAll('[data-cam]').forEach((x) => x.classList.toggle('active', x === b));
+});
+});
+document.getElementById('tog-gaze').addEventListener('click', (e) => {
+showGaze = !showGaze;
+e.target.classList.toggle('active', showGaze);
+});
+document.getElementById('tog-table').addEventListener('click', (e) => {
+const v = !tableGroup.visible;
+tableGroup.visible = v;
+if (!cupAttached) cupGroup.visible = v;
+e.target.classList.toggle('active', v);
+});
+document.getElementById('tog-grid').addEventListener('click', (e) => {
+gridOverlay.visible = !gridOverlay.visible;
+e.target.classList.toggle('active', gridOverlay.visible);
+});
+const workspace = document.getElementById('workspace');
+document.querySelectorAll('.mobile-tab').forEach((tab) => {
+tab.addEventListener('click', () => {
+workspace.dataset.view = tab.dataset.view;
+document.querySelectorAll('.mobile-tab').forEach((t) => t.classList.toggle('active', t === tab));
+if (tab.dataset.view === 'center') setTimeout(resizeViewport, 40);
+});
+});
+populateLessonSelect();
+(function () {
+const sp = new URLSearchParams(window.location.search);
+const raw = (sp.get('lesson') || '').trim();
+let initialKey = 'L01';
+if (raw) {
+const numMatch = raw.match(/^(?:L)?(\d{1,2})$/i);
+if (numMatch) {
+const n = parseInt(numMatch[1], 10);
+if (n >= 1 && n <= 28) {
+initialKey = 'L' + String(n).padStart(2, '0');
+}
+} else if (VLAM_LESSONS[raw]) {
+initialKey = raw;
+}
+}
+loadLesson(initialKey);
+})();
+appendLog('ok', 'BOOT', 'NEXUS-H1 PBR 스튜디오 · VLAM 실습 랩 초기화 완료');
+const clock = new THREE.Clock();
+let syncAcc = 0;
+function animate() {
+requestAnimationFrame(animate);
+const dt = Math.min(clock.getDelta(), 0.05);
+const speedMult = getLabParams().speed;
+if (isPlaying && !isManualMode && !isScriptRunning) {
+const sdt = dt * speedMult;
+animTime += sdt;
+const desired = computePresetPose(animTime, sdt);
+const alpha = 1 - Math.exp(-8.5 * dt);
+for (const k in desired) pose[k] += (desired[k] - pose[k]) * alpha;
+syncAcc += dt;
+if (syncAcc > 0.1) { syncInputsFromPose(); syncAcc = 0; }
+}
+applyPoseToRobot(pose);
+controls.update();
+renderer.render(scene, camera);
+}
+syncInputsFromPose();
+applyPoseToRobot(pose);
+animate();
+})();</script>
+</body>
+</html>
