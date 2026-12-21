@@ -178,6 +178,40 @@ def check_sample_edits(p):
     return len(cases)
 
 
+def check_editor_policy(p):
+    restricted = ("window", "document", "location", "fetch", "importScripts", "Worker",
+                  "WebSocket", "indexedDB", "navigator", "XMLHttpRequest", "localStorage",
+                  "self", "URL", "Blob", "HTMLAnchorElement", "download")
+    for name in restricted:
+        start(p, f"return typeof {name} === 'function';")
+        log = complete(p, "ERROR")
+        assert "코드 제한" in log and "[RESULT]" not in log
+    for statement in (
+        'await fetch("data:text/plain,lab");',
+        'const link = document.createElement("a"); link.download = "lab.txt";',
+        'window.open("about:blank");',
+        'await import("data:text/javascript,export default 1");',
+        'robot.log("ready"); return typeof navigator === "object";'
+    ):
+        start(p, statement)
+        log = complete(p, "ERROR")
+        assert "코드 제한" in log and "[USER]" not in log and "[DONE]" not in log
+    start(p, "robot.log('<b>lab</b>'); return true;")
+    assert "<b>lab</b>" in complete(p) and not p.locator(".log-msg b").count()
+    assert p.locator("script[src*='three.min.js']").get_attribute("integrity").startswith("sha512-")
+    assert p.evaluate("""() => {
+        const t = new DataTransfer();
+        t.setData("text/uri-list", "about:blank");
+        const f = new DataTransfer();
+        f.items.add(new File(["lab"], "lab.txt", {type:"text/plain"}));
+        const area = document.getElementById("code-editor");
+        return [t,f].every(dataTransfer => ["dragover","drop"].every(type =>
+          !area.dispatchEvent(new DragEvent(type, {bubbles:true,cancelable:true,dataTransfer}))));
+    }""")
+    assert "파일과 링크" in p.locator("#console-log").text_content()
+    return len(restricted) + 5
+
+
 def check_controls(p):
     select(p, 13)
     start(p, "await robot.wait(1); return true;")
@@ -229,6 +263,9 @@ def verify(file):
         for url, key in [(file.as_uri(), "file"), (http, "http")]:
             page = browser.new_page(viewport={"width":1440,"height":900})
             observe(page, errors)
+            page.on("download", lambda _: errors.append("Unexpected download"))
+            page.on("popup", lambda _: errors.append("Unexpected popup"))
+            page.on("websocket", lambda _: errors.append("Unexpected socket"))
             page.goto(url+"?lesson=constructor")
             assert page.input_value("#lesson-select") == "L01"
             page.goto(url+"?lesson=L28")
@@ -249,6 +286,7 @@ def verify(file):
                 layout(page)
             check_controls(page)
             check_inputs(page)
+            summary["restricted_cases_passed"] = check_editor_policy(page)
             if key == "http":
                 summary["lessons_passed"] = lesson_runs(page)
                 summary["sample_edits_passed"] = check_sample_edits(page)

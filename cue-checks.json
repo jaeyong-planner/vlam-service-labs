@@ -119,5 +119,27 @@
       "3d-lab",
       "vlam-service-labs"
     ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "restricted_cases_passed",
+    "equals": 21,
+    "fields": [
+      "VLAM",
+      "restricted_cases_passed",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "unexpected_downloads",
+    "equals": 0,
+    "fields": [
+      "VLAM",
+      "unexpected_downloads",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
   }
 ]
