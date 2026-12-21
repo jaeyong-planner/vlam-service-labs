@@ -42,5 +42,49 @@
       "Windows",
       "vlam-service-labs"
     ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "lessons_passed",
+    "equals": 28,
+    "fields": [
+      "VLAM",
+      "lessons_passed",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "page_errors",
+    "equals": 0,
+    "fields": [
+      "VLAM",
+      "page_errors",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "console_errors",
+    "equals": 0,
+    "fields": [
+      "VLAM",
+      "console_errors",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
+  },
+  {
+    "file": "docs/3d-lab-checks.json",
+    "field": "overflow_px",
+    "equals": 0,
+    "fields": [
+      "VLAM",
+      "overflow_px",
+      "3d-lab",
+      "vlam-service-labs"
+    ]
   }
 ]
