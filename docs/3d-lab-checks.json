@@ -1,13 +1,13 @@
 {
   "project": "vlam-service-labs",
-  "occurred_at": "2026-12-22T07:23:02+09:00",
+  "occurred_at": "2026-12-22T07:26:22+09:00",
   "stage": "3D lab regression",
   "baseline": "fa3c9d696c86eca4036fdfaae99571f8b00f9cf6",
   "source": [
     "3d-lab/index.html",
     "tests/verify_3d_lab.py"
   ],
-  "sha256": "3bf48d94913919ba099291583023cb26c432dd730b3bb764aff0f918859d4272",
+  "sha256": "263f294ebe3531e10d0dfab3fb52cbcbeeb68086138b8add82f498fa75cab678",
   "chrome": "159.0.8154.110",
   "file": "PASS",
   "lessons_passed": 28,
