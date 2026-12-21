@@ -118,6 +118,8 @@ def check_inputs(p):
         log = complete(p, "ERROR")
         assert "[DONE]" not in log and "[PLACE]" not in log
         assert "NaN" not in p.locator("#tel-r").text_content()
+    start(p, "throw {toString(){throw new Error('invalid message')}}")
+    assert "문자로 변환" in complete(p, "ERROR")
     start(p, "robot.wait(0.1).then(()=>robot.moveJoints({headYaw:10},0.15));")
     complete(p)
     assert p.input_value("#num-headYaw") == "10"
