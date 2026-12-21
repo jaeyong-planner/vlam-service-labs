@@ -123,7 +123,7 @@
   {
     "file": "docs/3d-lab-checks.json",
     "field": "restricted_cases_passed",
-    "equals": 21,
+    "equals": 22,
     "fields": [
       "VLAM",
       "restricted_cases_passed",

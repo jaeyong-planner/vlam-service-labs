@@ -1,15 +1,15 @@
 {
   "project": "vlam-service-labs",
-  "occurred_at": "2026-12-22T08:11:27+09:00",
+  "occurred_at": "2026-12-22T08:15:18+09:00",
   "stage": "3D lab · Chrome input and verdict regression",
   "baseline": "278b74abe7245e2ee00cf1d463c7e40c20611307",
   "source": [
     "3d-lab/index.html",
     "tests/verify_3d_lab.py"
   ],
-  "sha256": "fcf3d155d9e59fbff5f0e02a751d6460d3c7297a0841ec4478b1759955dd9d7c",
+  "sha256": "b673e57b39186c0f382eaa338a326774dbd33f12bde521edd6da5fdc650eae53",
   "chrome": "159.0.8154.110",
-  "restricted_cases_passed": 21,
+  "restricted_cases_passed": 22,
   "file": "PASS",
   "lessons_passed": 28,
   "sample_edits_passed": 13,
@@ -43,7 +43,7 @@
     "1·25·28강의 파지와 최종 배치 위치 확인. 힘 설정 없이 개폐율만 조절한 경우 거부.",
     "14강 동의 문자열, 19강 NaN, 20강 0.004GB 초과, 22강 84.999%, 23강 빈 배열 포함 경계 사례 재검증.",
     "375px 탭 전환, 중단·재실행, 파라미터 변경, 잘못된 주소 복구, 도메인 제한, 무한 루프 자동 중단.",
-    "파일 및 HTTP에서 금지 기능 참조 16종 및 무해한 명령 5건을 실행 전에 차단. 일반 텍스트 로그 표시, 링크와 파일 드롭 방지 및 정상 복구.",
+    "파일 및 HTTP에서 금지 기능 참조 16종 및 정규식 등 무해한 입력 6건을 실행 전에 차단. 일반 텍스트 로그 표시, 링크와 파일 드롭 방지 및 정상 복구.",
     "Chrome에서 정적 폰트를 제외한 실습 중 외부 요청, 팝업, 웹소켓 및 다운로드 0건. 새 명령을 추가할 때는 허용 목록과 강의 샘플을 함께 검증한다.",
     "Three.js r128 SHA-512를 cdnjs 배포 정보와 대조해 고정. 실습 구문 분석기 Acorn의 MIT 고지를 보호본에 포함."
   ],

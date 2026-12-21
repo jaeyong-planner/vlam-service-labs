@@ -187,6 +187,7 @@ def check_editor_policy(p):
         log = complete(p, "ERROR")
         assert "코드 제한" in log and "[RESULT]" not in log
     for statement in (
+        'return /lab/.test("lab");',
         'await fetch("data:text/plain,lab");',
         'const link = document.createElement("a"); link.download = "lab.txt";',
         'window.open("about:blank");',
@@ -209,11 +210,26 @@ def check_editor_policy(p):
           !area.dispatchEvent(new DragEvent(type, {bubbles:true,cancelable:true,dataTransfer}))));
     }""")
     assert "파일과 링크" in p.locator("#console-log").text_content()
-    return len(restricted) + 5
+    return len(restricted) + 6
 
 
 def check_controls(p):
     select(p, 13)
+    for selector in ("[data-preset]", "#btn-resume-auto", "#btn-reset-all", "#btn-load-sample"):
+        start(p, "await robot.wait(30); return true;")
+        assert p.locator("#script-result").text_content() == "실행 중"
+        p.evaluate("s => document.querySelector(s).click()", selector)
+        assert p.locator("#script-result").text_content() == "판정 대기"
+        assert not p.locator("iframe").count()
+        assert p.locator("#mode-badge").text_content() == "AUTO"
+    start(p, "return true")
+    complete(p)
+    p.locator("#code-editor").fill("return false;")
+    assert p.get_attribute("#script-result", "data-state") == "edited"
+    start(p)
+    assert "false" in complete(p)
+    p.evaluate("document.querySelector('#btn-load-sample').click()")
+    assert p.locator("#script-result").text_content() == "판정 대기"
     start(p, "await robot.wait(1); return true;")
     p.locator("#code-editor").fill("return false;")
     assert "[EDIT]" in complete(p)
