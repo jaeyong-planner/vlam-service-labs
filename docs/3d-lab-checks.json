@@ -1,18 +1,22 @@
 {
   "project": "vlam-service-labs",
-  "occurred_at": "2026-12-22T07:26:22+09:00",
-  "stage": "3D lab regression",
-  "baseline": "fa3c9d696c86eca4036fdfaae99571f8b00f9cf6",
+  "occurred_at": "2026-12-22T08:15:18+09:00",
+  "stage": "3D lab · Chrome input and verdict regression",
+  "baseline": "278b74abe7245e2ee00cf1d463c7e40c20611307",
   "source": [
     "3d-lab/index.html",
     "tests/verify_3d_lab.py"
   ],
-  "sha256": "263f294ebe3531e10d0dfab3fb52cbcbeeb68086138b8add82f498fa75cab678",
+  "sha256": "b673e57b39186c0f382eaa338a326774dbd33f12bde521edd6da5fdc650eae53",
   "chrome": "159.0.8154.110",
+  "restricted_cases_passed": 22,
   "file": "PASS",
   "lessons_passed": 28,
+  "sample_edits_passed": 13,
   "http": "PASS",
   "changed_input_cases": 10,
+  "boolean_input_cases": 56,
+  "edge_cases_corrected": 16,
   "console_errors": 0,
   "page_errors": 0,
   "overflow_px": 0,
@@ -24,14 +28,25 @@
     1080,
     1440
   ],
-  "lesson": "실행 완료와 실습의 판정을 분리한다. 파지·배치 순서, 일시정지 중 대기 시간, 차시 전환 뒤 이전 응답, 관절 제한 이력, 모바일 탭 가시성을 함께 확인한다.",
+  "default_false_lessons": [
+    11,
+    13,
+    17,
+    19,
+    23,
+    26
+  ],
+  "lesson": "실행 종료와 조건 충족은 별도로 확인한다. 수치와 불리언 형식을 검사하고 판정 전에 반올림하지 않는다. 입력 변경 이후에는 직전 판정을 현재 결과로 표시하지 않는다.",
   "checks": [
-    "1·25·28강의 파지와 Zone B 배치",
-    "13강에서 파지력과 각도 제한 2건 유지",
-    "19강에서 힘 상한 16N 보류 및 10N 통과",
-    "20강에서 6GB 초과 경고",
-    "22강에서 안전 위반 시 NO-GO",
-    "무한 반복 수동 중단 및 자동 시간 제한",
-    "잘못된 차시 링크 복구 및 허용되지 않은 도메인 차단"
-  ]
+    "기존 28개 공개 링크에서 수정 전 기본 실행·오류 입력·양방향 회전 확인. 직접 반환한 불리언의 명시적 표시 0/56건, 경계 사례 16건 재현.",
+    "수정본 Chrome 파일 모드에서 강의별 조건 입력 56건을 바꿔 true와 false를 확인. 실행 로그와 화면 판정 비교.",
+    "1·25·28강의 파지와 최종 배치 위치 확인. 힘 설정 없이 개폐율만 조절한 경우 거부.",
+    "14강 동의 문자열, 19강 NaN, 20강 0.004GB 초과, 22강 84.999%, 23강 빈 배열 포함 경계 사례 재검증.",
+    "375px 탭 전환, 중단·재실행, 파라미터 변경, 잘못된 주소 복구, 도메인 제한, 무한 루프 자동 중단.",
+    "파일 및 HTTP에서 금지 기능 참조 16종 및 정규식 등 무해한 입력 6건을 실행 전에 차단. 일반 텍스트 로그 표시, 링크와 파일 드롭 방지 및 정상 복구.",
+    "Chrome에서 정적 폰트를 제외한 실습 중 외부 요청, 팝업, 웹소켓 및 다운로드 0건. 새 명령을 추가할 때는 허용 목록과 강의 샘플을 함께 검증한다.",
+    "Three.js r128 SHA-512를 cdnjs 배포 정보와 대조해 고정. 실습 구문 분석기 Acorn의 MIT 고지를 보호본에 포함."
+  ],
+  "bare_boolean_cases": 56,
+  "unexpected_downloads": 0
 }
