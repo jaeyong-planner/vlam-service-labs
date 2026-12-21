@@ -1,0 +1,37 @@
+{
+  "project": "vlam-service-labs",
+  "occurred_at": "2026-12-22T07:26:22+09:00",
+  "stage": "3D lab regression",
+  "baseline": "fa3c9d696c86eca4036fdfaae99571f8b00f9cf6",
+  "source": [
+    "3d-lab/index.html",
+    "tests/verify_3d_lab.py"
+  ],
+  "sha256": "263f294ebe3531e10d0dfab3fb52cbcbeeb68086138b8add82f498fa75cab678",
+  "chrome": "159.0.8154.110",
+  "file": "PASS",
+  "lessons_passed": 28,
+  "http": "PASS",
+  "changed_input_cases": 10,
+  "console_errors": 0,
+  "page_errors": 0,
+  "overflow_px": 0,
+  "widths": [
+    320,
+    375,
+    820,
+    821,
+    1080,
+    1440
+  ],
+  "lesson": "실행 완료와 실습의 판정을 분리한다. 파지·배치 순서, 일시정지 중 대기 시간, 차시 전환 뒤 이전 응답, 관절 제한 이력, 모바일 탭 가시성을 함께 확인한다.",
+  "checks": [
+    "1·25·28강의 파지와 Zone B 배치",
+    "13강에서 파지력과 각도 제한 2건 유지",
+    "19강에서 힘 상한 16N 보류 및 10N 통과",
+    "20강에서 6GB 초과 경고",
+    "22강에서 안전 위반 시 NO-GO",
+    "무한 반복 수동 중단 및 자동 시간 제한",
+    "잘못된 차시 링크 복구 및 허용되지 않은 도메인 차단"
+  ]
+}
